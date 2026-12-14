@@ -166,11 +166,14 @@ export default function Write() {
             type="button"
             role="switch"
             aria-checked={share}
-            className="ai-pill"
+            aria-label="친구 공개"
+            className="share-switch"
             onClick={() => setShare((v) => !v)}
           >
-            <span className="ai-pill__dot" aria-hidden />
-            {share ? '친구 공개' : '개인 기록'}
+            친구 공개
+            <span className="toggle" aria-hidden>
+              <span className="toggle__knob" />
+            </span>
           </button>
         )}
 
