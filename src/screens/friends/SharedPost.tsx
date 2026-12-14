@@ -60,7 +60,7 @@ function Post({ me }: { me: string }) {
   const all = replies.data ?? []
   const tops = all.filter((r) => !r.parent_id)
   const childrenOf = (r: Reply) => all.filter((c) => c.parent_id === r.id)
-  const nameOf = (r: Reply) => (r.author_id === me ? '나' : (r.author?.display_name ?? '친구의 친구'))
+  const nameOf = (r: Reply) => (r.author_id === me ? '나' : (r.author?.display_name ?? '이름 없음'))
   const canDelete = (r: Reply) => r.author_id === me || mine
 
   const save = async () => {

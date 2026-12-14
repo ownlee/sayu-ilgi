@@ -84,7 +84,7 @@ function SignedIn({ me }: { me: string }) {
   }
 
   const sendInvite = async () => {
-    const text = '사유일기에서 생각을 나눠요. 이 링크로 친구를 맺을 수 있어요 (7일 동안, 한 번만 쓸 수 있어요).'
+    const text = '사유일기에서 생각을 나눠요. 이 링크로 친구를 맺을 수 있어요 (7일 동안).'
     if (canShare) {
       try {
         await navigator.share({ title: '사유일기 초대', text, url: invite })
@@ -143,7 +143,7 @@ function SignedIn({ me }: { me: string }) {
             초대 링크 만들기
           </Button>
         )}
-        <p className="share__note">링크는 7일 동안, 한 사람만 쓸 수 있어요. 친구가 열고 로그인하면 서로 친구가 돼요.</p>
+        <p className="share__note">링크 하나를 7일 동안 최대 20명이 쓸 수 있어요. 단체방에 올려도 돼요. 열고 로그인한 사람과 서로 친구가 돼요.</p>
       </section>
 
       <section className="share__block">

@@ -49,7 +49,7 @@ function Accept({ code }: { code: string }) {
   if (preview.loading) return <p className="share__muted">초대를 확인하는 중…</p>
   if (preview.error) return <p className="share__error">{friendlyError(preview.error)}</p>
   if (!preview.data)
-    return <p className="share__lead">이미 쓰였거나 기간이 지난 링크예요. 친구에게 새 링크를 부탁해 주세요.</p>
+    return <p className="share__lead">기간이 지났거나 인원이 다 찬 링크예요. 친구에게 새 링크를 부탁해 주세요.</p>
 
   return (
     <>
