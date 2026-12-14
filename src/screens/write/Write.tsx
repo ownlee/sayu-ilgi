@@ -17,6 +17,8 @@ import { addLink, getSetting, saveEntry } from '../../data/db'
 import { questionIndexForDate, questions } from '../../data/seed/questions'
 import { useEntry } from '../../data/useData'
 import type { WriteState } from './start'
+import { useSession, friendlyError } from '../../sharing/client'
+import { shareEntry } from '../../sharing/api'
 import './write.css'
 
 type Mode = 'together' | 'organize'
@@ -56,6 +58,10 @@ export default function Write() {
   const [text, setText] = useState(() => loadDraft(key))
   const [ai, setAi] = useState(Boolean(state.ai))
   const [mode, setMode] = useState<Mode>('together')
+  // 친구와 나누기: 로그인했을 때만 보이고, 기본은 꺼짐 (개인 기록이 기본)
+  const session = useSession()
+  const me = session?.user.id
+  const [share, setShare] = useState(false)
   const [saved] = useState(false) // 저장하면 기록 화면으로 넘어가므로 지금은 늘 false
   const continuing = useEntry(state.continueFrom ?? '')
   // 고치기: 원래 글을 불러와 그 자리에서 고친다 (쓰다 만 고친 글이 있으면 그걸 먼저)
@@ -117,6 +123,18 @@ export default function Write() {
     )
     if (state.continueFrom) await addLink({ type: 'entry', id }, { type: 'entry', id: state.continueFrom }, '이어 쓴 생각')
     saveDraft(key, '')
+    // 나누기를 켰으면: 저장(원본은 기기 안) + 복사본을 친구에게 나누고, 나눈 글 화면으로 바로
+    if (share && me) {
+      try {
+        const postId = await shareEntry(me, { id, body, questionText: state.questionText })
+        showToast('저장하고 친구들과 나눴어요')
+        navigate(`/shared/${postId}`, { replace: true })
+      } catch (e) {
+        showToast(`저장했지만 나누지 못했어요 · ${friendlyError(e)}`)
+        navigate(`/entry/${id}`, { replace: true })
+      }
+      return
+    }
     // 저장하면 '저장했어요' 화면에 머물지 않고, 그 기록 화면으로 바로 넘어감 (거기서 잇기·이어 쓰기)
     showToast(ai ? '저장했어요 · 글 아래에 주석이 달렸어요' : '저장했어요')
     navigate(`/entry/${id}`, { replace: true })
@@ -140,6 +158,18 @@ export default function Write() {
           >
             <span className="ai-pill__dot" aria-hidden />
             {ai ? 'AI 켜짐' : 'AI 꺼짐'}
+          </button>
+        )}
+        {!saved && !isEdit && me && (
+          <button
+            type="button"
+            role="switch"
+            aria-checked={share}
+            className="ai-pill"
+            onClick={() => setShare((v) => !v)}
+          >
+            <span className="ai-pill__dot" aria-hidden />
+            {share ? '친구와 나눔' : '나누지 않음'}
           </button>
         )}
 
@@ -176,6 +206,7 @@ export default function Write() {
       {!saved && (
         <div className="write__foot">
           {draftNotice && <p className="write__draft">쓰다 만 글을 불러왔어요</p>}
+          {share && <p className="write__draft">저장하면 서로 친구인 사람에게 이 글이 보여요. AI 주석은 나가지 않아요.</p>}
           {ai ? (
             <span className="write__modes">
               <span className="write__modes-label">저장하면 글 아래에 주석이 달려요</span>
@@ -240,7 +271,7 @@ export default function Write() {
             </button>
           ) : (
             <button type="button" className="btn btn--primary btn--block" onClick={() => void onSave()} disabled={!text.trim()}>
-              저장
+              {share ? '저장하고 나누기' : '저장'}
             </button>
           )}
         </div>

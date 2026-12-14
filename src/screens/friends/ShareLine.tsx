@@ -30,6 +30,7 @@ export default function ShareLine({ entry, question }: { entry: Entry; question?
 }
 
 function Signed({ me, entry, question }: { me: string; entry: Entry; question?: string }) {
+  const navigate = useNavigate()
   const shared = useRemote(() => getMySharedForEntry(me, entry.id), [me, entry.id])
   const [asking, setAsking] = useState<'share' | 'unshare' | null>(null)
   const [busy, setBusy] = useState(false)
@@ -40,10 +41,10 @@ function Signed({ me, entry, question }: { me: string; entry: Entry; question?: 
     setBusy(true)
     setError('')
     try {
-      await shareEntry(me, { id: entry.id, body: entry.body, questionText: question })
+      const postId = await shareEntry(me, { id: entry.id, body: entry.body, questionText: question })
       setAsking(null)
-      shared.reload()
       showToast(post ? '지금 내용으로 다시 나눴어요' : '친구들과 나눴어요')
+      navigate(`/shared/${postId}`)
     } catch (e) {
       setError(friendlyError(e))
     } finally {
