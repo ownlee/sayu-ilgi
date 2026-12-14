@@ -73,11 +73,14 @@
 .shared-post__body { margin-top: var(--space-5); font-size: 17px; line-height: 1.95; white-space: pre-wrap; }
 .shared-post__replies { margin-top: var(--space-10); }
 
-/* 답글: 글 아래 여백에 달린 주석처럼 */
-.reply { margin-top: var(--space-5); padding: var(--space-1) 0 var(--space-1) var(--space-4); border-left: 1px solid var(--line-strong); }
-.reply--child { margin-top: var(--space-3); margin-left: var(--space-4); border-left-color: var(--line); }
+/* 답글: 댓글처럼 간결하게 (선 없이, 이름·날짜 한 줄 + 본문). 긴 답글은 5줄에서 접고 '더 보기' */
+.reply { margin-top: var(--space-4); }
+.reply--child { margin-top: var(--space-3); padding-left: var(--space-5); }
 .reply__label { font-size: var(--text-xs); color: var(--ink-3); }
-.reply__body { margin-top: var(--space-1); font-family: var(--font-serif); font-size: var(--text-sm); line-height: 1.8; color: var(--ink-2); white-space: pre-wrap; }
+.reply__name { color: var(--ink-2); font-weight: 600; }
+.reply__body { margin-top: 2px; font-size: var(--text-sm); line-height: 1.75; color: var(--ink-2); white-space: pre-wrap; overflow-wrap: anywhere; }
+.reply__body--folded { display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
+.reply__fold { margin-top: 2px; padding: 0; min-height: 28px; border: 0; background: none; font-size: var(--text-xs); color: var(--ink-3); cursor: pointer; }
 .reply__tools { display: flex; gap: var(--space-4); }
 .reply__tools .text-btn { min-height: 32px; font-size: var(--text-xs); }
 
@@ -135,9 +138,11 @@ a.text-btn { text-decoration: none; }
   display: block; margin-top: var(--space-2);
   font-size: var(--text-md); line-height: 1.9; color: var(--ink); white-space: pre-wrap; text-decoration: none;
 }
-.thread__replies { margin-top: var(--space-2); }
+.thread__replies { margin-top: var(--space-4); padding-top: var(--space-1); border-top: 1px solid var(--line); }
+.thread__older { margin-top: var(--space-3); padding: 0; min-height: 28px; border: 0; background: none; font-size: var(--text-xs); color: var(--ink-3); cursor: pointer; }
 .thread .reply { margin-top: var(--space-3); }
-.thread .reply__head .thread__more { height: 28px; }
+.thread .reply--child { margin-top: var(--space-2); }
+.thread .reply__head .thread__more { height: 24px; }
 .thread__add { margin-top: var(--space-2); font-size: var(--text-xs); }
 .thread__menu { display: flex; flex-direction: column; margin-top: var(--space-2); border-top: 1px solid var(--line); }
 .thread__menu button {
@@ -150,3 +155,9 @@ a.text-btn { text-decoration: none; }
 .thread-list--single { margin-top: var(--space-4); }
 .thread-list--single .thread { border-top: 0; }
 .thread-list--single .thread__body { font-size: 17px; line-height: 1.95; }
+
+/* 나눈 책 문장: 문장 저장 화면과 같은 결 (세리프 + 왼쪽 선), 아래에 책 정보 */
+.thread__quote { margin: var(--space-3) 0 0; padding-left: var(--space-4); border-left: 1px solid var(--line-strong); }
+.thread__quote blockquote { margin: 0; font-size: var(--text-md); line-height: 1.85; color: var(--ink); white-space: pre-wrap; }
+.thread__quote figcaption { margin-top: var(--space-2); font-size: var(--text-xs); color: var(--ink-3); }
+.thread__quote + .thread__body { margin-top: var(--space-3); }

@@ -10,6 +10,8 @@ import { EditorPage } from '../../design/components'
 import { deleteQuote, saveQuote } from '../../data/db'
 import { useBooks } from '../../data/useData'
 import type { Quote } from '../../data/types'
+import ShareLine from '../friends/ShareLine'
+import { quotePayload } from '../../sharing/api'
 import '../write/quote.css'
 
 /* 글 길이에 맞춰 칸이 늘어나게 */
@@ -108,6 +110,8 @@ export default function QuoteEditor({ quote, onClose }: { quote: Quote | null; o
             aria-label="마음에 남은 이유"
           />
         </section>
+
+        {quote && <ShareLine localId={quote.id} preview={quote.text} build={() => quotePayload(quote)} what="문장" />}
       </EditorPage>
 
       {undo && (

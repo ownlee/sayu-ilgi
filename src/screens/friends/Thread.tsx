@@ -4,7 +4,7 @@
   - 쓰거나 고치는 곳은 전체 화면 (EditorPage)
   - 목록(/shared)과 글 보기(/shared/:id)가 같은 부품을 쓴다
 */
-import { useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { MoreHorizontal } from 'lucide-react'
 import { Button, EditorPage, Sheet, showToast } from '../../design/components'
@@ -41,6 +41,7 @@ export default function Thread({
   const [text, setText] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [showAll, setShowAll] = useState(false)
 
   const mine = post.author_id === me
   const all = [...post.replies].sort((a, b) => a.created_at.localeCompare(b.created_at))
@@ -96,16 +97,18 @@ export default function Thread({
       <div key={r.id} className={child ? 'reply reply--child' : 'reply'}>
         <div className="reply__head">
           <p className="reply__label">
-            {nameOf(r)} · {relativeDay(r.created_at)}
+            <span className="reply__name">{nameOf(r)}</span> · {relativeDay(r.created_at)}
           </p>
           {(canEdit || canDelete || canAnswer) && more('답글에서 할 일', { kind: 'reply', reply: r })}
         </div>
-        <p className="reply__body">{r.body}</p>
+        <ReplyBody text={r.body} />
       </div>
     )
   }
 
   const menuReply = menu?.kind === 'reply' ? menu.reply : null
+  // 목록에서는 최근 답글 3개만, 나머지는 '이전 답글 N개 보기'로 펼침. 글 하나 보기에서는 모두
+  const hidden = linkToPost && !showAll ? Math.max(0, tops.length - 3) : 0
 
   return (
     <article className="thread">
@@ -118,17 +121,35 @@ export default function Thread({
         {more('글에서 할 일', { kind: 'post' })}
       </div>
       {post.question_text && <p className="thread__q serif">{post.question_text}</p>}
-      {linkToPost ? (
-        <Link to={`/shared/${post.id}`} className="thread__body">
-          {post.body}
-        </Link>
-      ) : (
-        <p className="thread__body">{post.body}</p>
+      {post.quote_text && (
+        <figure className="thread__quote">
+          <blockquote className="serif">{post.quote_text}</blockquote>
+          {(post.book_title || post.page) && (
+            <figcaption>
+              {post.book_title && `『${post.book_title}』`}
+              {post.book_author && ` ${post.book_author}`}
+              {post.page && ` · ${post.page}쪽`}
+            </figcaption>
+          )}
+        </figure>
       )}
+      {post.body &&
+        (linkToPost ? (
+          <Link to={`/shared/${post.id}`} className="thread__body">
+            {post.body}
+          </Link>
+        ) : (
+          <p className="thread__body">{post.body}</p>
+        ))}
 
       {tops.length > 0 && (
         <div className="thread__replies">
-          {tops.map((r) => (
+          {hidden > 0 && (
+            <button type="button" className="thread__older" onClick={() => setShowAll(true)}>
+              이전 답글 {hidden}개 보기
+            </button>
+          )}
+          {tops.slice(hidden).map((r) => (
             <div key={r.id}>
               {replyRow(r, false)}
               {childrenOf(r).map((c) => replyRow(c, true))}
@@ -149,7 +170,7 @@ export default function Thread({
           </button>
           {mine && (
             <button type="button" onClick={() => open({ kind: 'edit-post' }, post.body)}>
-              글 고치기
+              {post.quote_text ? '내 생각 고치기' : '글 고치기'}
             </button>
           )}
           {mine && (
@@ -216,11 +237,13 @@ export default function Thread({
         {editor?.kind === 'reply' && (
           <div className="reply-editor__to">
             {editor.parent ? `${nameOf(editor.parent)}의 답글에` : `${mine ? '내 글' : (post.author?.display_name ?? '친구') + '의 글'}에`}
-            <p>{editor.parent ? editor.parent.body : post.body}</p>
+            <p>{editor.parent ? editor.parent.body : post.body || post.quote_text}</p>
           </div>
         )}
         {editor?.kind === 'edit-post' && (
-          <p className="reply-editor__to">친구들에게 보이는 글과 이 기기의 내 기록이 함께 바뀌어요.</p>
+          <p className="reply-editor__to">
+            {post.quote_text ? '문장에 붙인 내 생각을 고쳐요. ' : ''}친구들에게 보이는 글과 이 기기의 내 기록이 함께 바뀌어요.
+          </p>
         )}
         <textarea
           className="reply-editor__text"
@@ -264,5 +287,28 @@ export default function Thread({
         </div>
       </Sheet>
     </article>
+  )
+}
+
+/* 답글 본문: 5줄이 넘으면 접고 '더 보기' */
+function ReplyBody({ text }: { text: string }) {
+  const ref = useRef<HTMLParagraphElement>(null)
+  const [open, setOpen] = useState(false)
+  const [long, setLong] = useState(false)
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (el && !open) setLong(el.scrollHeight > el.clientHeight + 2)
+  }, [text, open])
+  return (
+    <>
+      <p ref={ref} className={open ? 'reply__body' : 'reply__body reply__body--folded'}>
+        {text}
+      </p>
+      {(long || open) && (
+        <button type="button" className="reply__fold" onClick={() => setOpen(!open)}>
+          {open ? '접기' : '더 보기'}
+        </button>
+      )}
+    </>
   )
 }

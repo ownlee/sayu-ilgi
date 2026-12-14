@@ -1,18 +1,25 @@
 /*
-  기록 상세 안의 '친구와 나누기' 줄
+  '친구와 나누기' 줄 — 기록 상세, 문장 고치기 화면 아래에 붙는다
   - 로그인 안 했으면: 친구와 나누기 화면으로
-  - 아직 안 나눴으면: 미리보기 확인 시트 → 나누기 (복사본만 나간다)
+  - 아직 안 나눴으면: 미리보기 확인 시트 → 나누기 (복사본만 나간다) → 나눈 글 화면으로
   - 나눴으면: 답글 수 + 보러 가기 / 다시 나누기 / 거두기
 */
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Button, Sheet, showToast } from '../../design/components'
-import type { Entry } from '../../data/types'
 import { friendlyError, useSession } from '../../sharing/client'
-import { getMySharedForEntry, shareEntry, unshare, useRemote } from '../../sharing/api'
+import { getMySharedFor, share, unshare, useRemote, type SharePayload } from '../../sharing/api'
 import './friends.css'
 
-export default function ShareLine({ entry, question }: { entry: Entry; question?: string }) {
+type Props = {
+  localId: string
+  preview: string // 확인 시트에 보여 줄 글
+  updatedAt?: string // 나눈 뒤 고쳤는지 알려 주려고
+  build: () => Promise<SharePayload>
+  what?: string // '글' | '문장'
+}
+
+export default function ShareLine(props: Props) {
   const navigate = useNavigate()
   const session = useSession()
   const me = session?.user.id
@@ -26,12 +33,12 @@ export default function ShareLine({ entry, question }: { entry: Entry; question?
         </button>
       </section>
     )
-  return <Signed me={me} entry={entry} question={question} />
+  return <Signed me={me} {...props} />
 }
 
-function Signed({ me, entry, question }: { me: string; entry: Entry; question?: string }) {
+function Signed({ me, localId, preview, updatedAt, build, what = '글' }: Props & { me: string }) {
   const navigate = useNavigate()
-  const shared = useRemote(() => getMySharedForEntry(me, entry.id), [me, entry.id])
+  const shared = useRemote(() => getMySharedFor(me, localId), [me, localId])
   const [asking, setAsking] = useState<'share' | 'unshare' | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -41,7 +48,7 @@ function Signed({ me, entry, question }: { me: string; entry: Entry; question?: 
     setBusy(true)
     setError('')
     try {
-      const postId = await shareEntry(me, { id: entry.id, body: entry.body, questionText: question })
+      const postId = await share(me, await build())
       setAsking(null)
       showToast(post ? '지금 내용으로 다시 나눴어요' : '친구들과 나눴어요')
       navigate(`/shared/${postId}`)
@@ -66,14 +73,16 @@ function Signed({ me, entry, question }: { me: string; entry: Entry; question?: 
     }
   }
 
-  const changed = post && entry.updatedAt > post.updated_at
+  const changed = post && updatedAt && updatedAt > post.updated_at
 
   return (
     <section className="share-line">
       {shared.loading && !shared.data && !shared.error ? null : post ? (
         <>
           <p className="share-line__state">
-            <Link to={`/shared/${post.id}`}>나눈 글 · 답글 {post.replies.length}</Link>
+            <Link to={`/shared/${post.id}`}>
+              친구 공개 · 답글 {post.replies.length}
+            </Link>
             {changed && ' · 나눈 뒤 고친 내용이 있어요'}
           </p>
           <div className="share-line__row">
@@ -93,8 +102,10 @@ function Signed({ me, entry, question }: { me: string; entry: Entry; question?: 
       {(error || !!shared.error) && <p className="share__error">{error || friendlyError(shared.error)}</p>}
 
       <Sheet open={asking === 'share'} title={post ? '지금 내용으로 다시 나눌까요?' : '친구들과 나눌까요?'} onClose={() => setAsking(null)}>
-        <p className="actions__warn">서로 친구가 된 사람에게 이 글의 복사본이 보여요. AI 주석과 이어 둔 연결은 나가지 않아요.</p>
-        <p className="share-preview">{entry.body}</p>
+        <p className="actions__warn">
+          서로 친구가 된 사람에게 이 {what}의 복사본이 보여요.{what === '문장' ? ' 책 제목·저자·쪽도 함께 보여요.' : ' AI 주석과 이어 둔 연결은 나가지 않아요.'}
+        </p>
+        <p className="share-preview">{preview}</p>
         <div className="actions__row">
           <Button variant="secondary" onClick={() => setAsking(null)}>
             그만두기
@@ -105,8 +116,8 @@ function Signed({ me, entry, question }: { me: string; entry: Entry; question?: 
         </div>
       </Sheet>
 
-      <Sheet open={asking === 'unshare'} title="나눈 글을 거둘까요?" onClose={() => setAsking(null)}>
-        <p className="actions__warn">친구들에게서 이 글과 달린 답글이 모두 사라져요. 내 기록 원본은 그대로 남아요.</p>
+      <Sheet open={asking === 'unshare'} title="나눈 것을 거둘까요?" onClose={() => setAsking(null)}>
+        <p className="actions__warn">친구들에게서 이 {what}과 달린 답글이 모두 사라져요. 내 원본은 그대로 남아요.</p>
         <div className="actions__row">
           <Button variant="secondary" onClick={() => setAsking(null)}>
             그만두기

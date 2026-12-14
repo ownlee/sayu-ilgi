@@ -18,7 +18,7 @@ import { questionIndexForDate, questions } from '../../data/seed/questions'
 import { useEntry } from '../../data/useData'
 import type { WriteState } from './start'
 import { useSession, friendlyError } from '../../sharing/client'
-import { shareEntry } from '../../sharing/api'
+import { share as shareToFriends } from '../../sharing/api'
 import './write.css'
 
 type Mode = 'together' | 'organize'
@@ -126,7 +126,7 @@ export default function Write() {
     // 나누기를 켰으면: 저장(원본은 기기 안) + 복사본을 친구에게 나누고, 나눈 글 화면으로 바로
     if (share && me) {
       try {
-        const postId = await shareEntry(me, { id, body, questionText: state.questionText })
+        const postId = await shareToFriends(me, { localId: id, body, questionText: state.questionText })
         showToast('저장하고 친구들과 나눴어요')
         navigate(`/shared/${postId}`, { replace: true })
       } catch (e) {

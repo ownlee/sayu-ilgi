@@ -4,7 +4,8 @@
 */
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from './client'
-import { db, saveEntry } from '../data/db'
+import { db, saveEntry, saveQuote } from '../data/db'
+import type { Entry, Quote } from '../data/types'
 
 export interface Profile {
   id: string
@@ -16,6 +17,10 @@ export interface SharedPost {
   local_entry_id: string
   body: string
   question_text: string | null
+  quote_text: string | null // 책 문장을 나눈 글이면 그 문장
+  book_title: string | null
+  book_author: string | null
+  page: string | null
   shared_at: string
   updated_at: string
   author: { display_name: string } | null
@@ -37,7 +42,7 @@ export interface Friend {
 }
 
 const postCols =
-  'id, author_id, local_entry_id, body, question_text, shared_at, updated_at, author:profiles(display_name), replies(id, post_id, author_id, parent_id, body, created_at, author:profiles(display_name))'
+  'id, author_id, local_entry_id, body, question_text, quote_text, book_title, book_author, page, shared_at, updated_at, author:profiles(display_name), replies(id, post_id, author_id, parent_id, body, created_at, author:profiles(display_name))'
 
 /* 서버에서 읽어 오는 작은 도우미: 값 · 불러오는 중 · 에러 · 다시 읽기 */
 export function useRemote<T>(load: () => Promise<T>, deps: unknown[]) {
@@ -113,30 +118,67 @@ export async function listSharedPosts(): Promise<SharedPost[]> {
 export async function getSharedPost(id: string): Promise<SharedPost | null> {
   return must(await supabase.from('shared_posts').select(postCols).eq('id', id).maybeSingle()) as unknown as SharedPost | null
 }
-export async function getMySharedForEntry(me: string, entryId: string): Promise<SharedPost | null> {
+export async function getMySharedFor(me: string, localId: string): Promise<SharedPost | null> {
   return must(
-    await supabase.from('shared_posts').select(postCols).eq('author_id', me).eq('local_entry_id', entryId).maybeSingle(),
+    await supabase.from('shared_posts').select(postCols).eq('author_id', me).eq('local_entry_id', localId).maybeSingle(),
   ) as unknown as SharedPost | null
 }
+
+/* 나눌 내용: 기록이든 책 문장이든 같은 모양으로 */
+export interface SharePayload {
+  localId: string // 이 기기의 기록 id 또는 문장 id
+  body: string // 내 생각 (문장이면 '마음에 남은 이유', 비어도 됨)
+  questionText?: string | null
+  quote?: { text: string; bookTitle?: string; bookAuthor?: string; page?: string }
+}
+
+/* 이 기기의 문장 하나 → 나눌 내용 (책 제목·저자·쪽까지) */
+export async function quoteInfo(quoteId: string): Promise<SharePayload['quote'] | undefined> {
+  const q = await db.quotes.get(quoteId)
+  if (!q) return undefined
+  const book = q.bookId ? await db.books.get(q.bookId) : undefined
+  return { text: q.text, bookTitle: book?.title ?? q.source, bookAuthor: book?.author, page: q.page }
+}
+export async function quotePayload(quote: Quote): Promise<SharePayload> {
+  return { localId: quote.id, body: quote.whyItStayed ?? '', quote: await quoteInfo(quote.id) }
+}
+export async function entryPayload(entry: Entry, questionText?: string): Promise<SharePayload> {
+  // 문장에 붙인 생각이면 그 문장과 책 정보도 함께
+  return { localId: entry.id, body: entry.body, questionText, quote: entry.quoteId ? await quoteInfo(entry.quoteId) : undefined }
+}
+
 /* 처음이면 새로 나누고, 이미 나눴으면 지금 내용으로 다시 나눈다 (원본은 그대로) */
-export async function shareEntry(me: string, entry: { id: string; body: string; questionText?: string }) {
+export async function share(me: string, p: SharePayload) {
   const existing = must(
-    await supabase.from('shared_posts').select('id').eq('author_id', me).eq('local_entry_id', entry.id).maybeSingle(),
+    await supabase.from('shared_posts').select('id').eq('author_id', me).eq('local_entry_id', p.localId).maybeSingle(),
   )
-  const content = { body: entry.body, question_text: entry.questionText ?? null }
+  const content = {
+    body: p.body.trim(),
+    question_text: p.questionText ?? null,
+    quote_text: p.quote?.text ?? null,
+    book_title: p.quote?.bookTitle ?? null,
+    book_author: p.quote?.bookAuthor ?? null,
+    page: p.quote?.page ?? null,
+  }
   if (existing) {
     must(await supabase.from('shared_posts').update({ ...content, updated_at: new Date().toISOString() }).eq('id', existing.id))
     return existing.id as string
   }
-  const row = must(await supabase.from('shared_posts').insert({ ...content, local_entry_id: entry.id }).select('id').single())
+  const row = must(await supabase.from('shared_posts').insert({ ...content, local_entry_id: p.localId }).select('id').single())
   return row.id as string
 }
+export async function shareEntry(me: string, entry: Entry, questionText?: string) {
+  return share(me, await entryPayload(entry, questionText))
+}
+
 /* 내가 나눈 글 고치기: 이 기기에 원본이 있으면 원본도 같은 내용으로 (내가 쓴 글이니 함께 바뀐다) */
 export async function editMyPost(post: SharedPost, body: string) {
   const text = body.trim()
   must(await supabase.from('shared_posts').update({ body: text, updated_at: new Date().toISOString() }).eq('id', post.id))
   const local = await db.entries.get(post.local_entry_id)
   if (local) await saveEntry({ ...local, body: text })
+  const quote = await db.quotes.get(post.local_entry_id)
+  if (quote) await saveQuote({ ...quote, whyItStayed: text || undefined })
 }
 
 /* 거두기: 서버의 복사본과 그 답글이 지워진다. 기기 안 원본은 그대로 */

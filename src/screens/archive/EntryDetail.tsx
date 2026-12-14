@@ -12,6 +12,7 @@ import { addLink, deleteEntry, removeLink } from '../../data/db'
 import { useEntries, useEntry, useLinksOf, useNotes, useQuotes } from '../../data/useData'
 import LinkPicker from './LinkPicker'
 import ShareLine from '../friends/ShareLine'
+import { entryPayload } from '../../sharing/api'
 import { questions } from '../../data/seed/questions'
 import type { LinkTarget } from '../../data/types'
 import './archive.css'
@@ -85,7 +86,7 @@ export default function EntryDetail() {
         <Annotation key={n.id} label={`${modeLabel[n.mode]} · 주석`}>{n.body}</Annotation>
       ))}
 
-      <ShareLine entry={entry} question={question} />
+      <ShareLine localId={entry.id} preview={entry.body} updatedAt={entry.updatedAt} build={() => entryPayload(entry, question)} />
 
       <section className="entry-detail__linked">
         <h2 className="eyebrow">이어 둔 생각</h2>
