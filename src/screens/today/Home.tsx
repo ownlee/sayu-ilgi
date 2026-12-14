@@ -12,9 +12,11 @@ import { saveEntry } from '../../data/db'
 import { useLinksOf, useQuotes, useResurfaced, useMyQuestions } from '../../data/useData'
 import { relativeDay } from '../../data/sample'
 import type { WriteState } from '../write/start'
+import { useNewAlertCount } from '../../sharing/api'
 import './home.css'
 
 export default function Home() {
+  const newAlerts = useNewAlertCount() // 새 답글이 있으면 '나눔' 옆에 작은 점
   const navigate = useNavigate()
   const go = (state: WriteState) => navigate(state.kind === 'quote' ? '/quote/new' : '/write', { state })
 
@@ -55,7 +57,7 @@ export default function Home() {
       <header className="home__top">
         <h1 className="home__date">{dateLabel}</h1>
         <span className="home__icons">
-          <ViewSwitch current="me" />
+          <ViewSwitch current="me" dot={newAlerts > 0} />
           <Link to="/settings" className="home__lock" aria-label="설정">
             <Settings size={18} strokeWidth={1.5} />
           </Link>

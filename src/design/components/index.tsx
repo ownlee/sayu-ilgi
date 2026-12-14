@@ -99,7 +99,7 @@ export function TabBar() {
 
 /* ── 오늘 탭 위 '나 / 나눔' 전환 ──
    나: 내 기록만 있는 홈 / 나눔: 친구들과 나눈 글. 두 면은 섞지 않는다 */
-export function ViewSwitch({ current }: { current: 'me' | 'shared' }) {
+export function ViewSwitch({ current, dot }: { current: 'me' | 'shared'; dot?: boolean }) {
   return (
     <span className="view-switch" role="tablist" aria-label="보기 전환">
       <Link to="/" replace role="tab" aria-selected={current === 'me'} className="view-switch__item">
@@ -107,6 +107,7 @@ export function ViewSwitch({ current }: { current: 'me' | 'shared' }) {
       </Link>
       <Link to="/shared" replace role="tab" aria-selected={current === 'shared'} className="view-switch__item">
         나눔
+        {dot && <span className="view-switch__dot" aria-label="새 답글" />}
       </Link>
     </span>
   )

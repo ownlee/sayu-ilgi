@@ -422,6 +422,8 @@ body[data-editor] .write-fab { display: none; }
   font-size: var(--text-xs); color: var(--ink-3); text-decoration: none;
   transition: background var(--duration) var(--ease), color var(--duration) var(--ease);
 }
+.view-switch__item { position: relative; }
+.view-switch__dot { position: absolute; top: 5px; right: 7px; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
 .view-switch__item[aria-selected='true'] { background: var(--paper-raised); color: var(--ink); box-shadow: 0 0 0 1px var(--line); }
 
 /* 버튼이 붙은 토스트 (예: 나눴어요 · 나눔 보기) — 누를 수 있게, 조금 더 오래 */

@@ -6,15 +6,16 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { relativeDay } from '../../data/sample'
-import { UsersRound } from 'lucide-react'
+import { Bell, UsersRound } from 'lucide-react'
 import { Button, Sheet, ViewSwitch, showToast } from '../../design/components'
 import { friendlyError, useSession } from '../../sharing/client'
-import { hasNewReplies, listSharedPosts, markSeen, unshare, useRemote } from '../../sharing/api'
+import { useNewAlertCount, hasNewReplies, listSharedPosts, markSeen, unshare, useRemote } from '../../sharing/api'
 import Thread, { Who } from './Thread'
 import '../today/home.css'
 import './friends.css'
 
 export default function Shared() {
+  const newAlerts = useNewAlertCount()
   const session = useSession()
   const me = session?.user.id
 
@@ -24,6 +25,10 @@ export default function Shared() {
         <h1 className="home__date">나눈 생각</h1>
         <span className="home__icons">
           <ViewSwitch current="shared" />
+          <Link to="/alerts" className="home__lock share__bell" aria-label={newAlerts ? `알림 ${newAlerts}개` : '알림'}>
+            <Bell size={18} strokeWidth={1.5} />
+            {newAlerts > 0 && <span className="shared-card__dot" aria-hidden />}
+          </Link>
           <Link to="/friends" className="home__lock" aria-label="친구">
             <UsersRound size={18} strokeWidth={1.5} />
           </Link>

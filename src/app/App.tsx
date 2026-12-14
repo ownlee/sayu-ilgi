@@ -26,6 +26,7 @@ import Friends from '../screens/friends/Friends'
 import Invite from '../screens/friends/Invite'
 import Shared from '../screens/friends/Shared'
 import SharedPost from '../screens/friends/SharedPost'
+import Alerts from '../screens/friends/Alerts'
 import Privacy from '../screens/friends/Privacy'
 
 const focusRoutes = ['/write', '/quote/new']
@@ -57,6 +58,7 @@ function Shell() {
           <Route path="/invite/:code" element={<Invite />} />
           <Route path="/shared" element={<Shared />} />
           <Route path="/shared/:id" element={<SharedPost />} />
+          <Route path="/alerts" element={<Alerts />} />
           <Route path="/privacy" element={<Privacy />} />
           <Route path="/write" element={<Write />} />
           <Route path="/quote/new" element={<QuoteNew />} />

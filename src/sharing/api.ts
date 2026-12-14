@@ -3,7 +3,7 @@
   모든 읽기·쓰기는 서버의 보안 규칙(RLS)을 거친다. 여기서 막지 못한 것도 서버가 막는다.
 */
 import { useCallback, useEffect, useState } from 'react'
-import { supabase } from './client'
+import { supabase, useSession } from './client'
 import { db, saveEntry, saveQuote } from '../data/db'
 import type { Entry, Quote } from '../data/types'
 
@@ -228,4 +228,63 @@ export function markSeen(postId: string) {
 export function hasNewReplies(post: SharedPost, me: string) {
   const seen = readSeen()[post.id]
   return post.replies.some((r) => r.author_id !== me && (!seen || r.created_at > seen))
+}
+
+/* ── 알림 (앱 안): 내 글에 달린 친구 답글, 내 답글에 달린 답글 ──
+   서버에 따로 저장하지 않고, 볼 수 있는 글과 답글에서 고른다. 확인한 때는 이 기기에 기록 */
+export type Alert = { reply: Reply; post: SharedPost; why: 'post' | 'reply' }
+const alertsKey = 'sayu:alerts-seen'
+export function alertsFrom(posts: SharedPost[], me: string): Alert[] {
+  const out: Alert[] = []
+  for (const post of posts)
+    for (const r of post.replies) {
+      if (r.author_id === me) continue
+      const parent = r.parent_id ? post.replies.find((x) => x.id === r.parent_id) : null
+      if (parent?.author_id === me) out.push({ reply: r, post, why: 'reply' })
+      else if (post.author_id === me) out.push({ reply: r, post, why: 'post' })
+    }
+  return out.sort((a, b) => b.reply.created_at.localeCompare(a.reply.created_at))
+}
+export function alertsSeenAt() {
+  try {
+    return localStorage.getItem(alertsKey) ?? ''
+  } catch {
+    return ''
+  }
+}
+export function markAlertsSeen() {
+  try {
+    localStorage.setItem(alertsKey, new Date().toISOString())
+  } catch {
+    /* 저장 못 해도 괜찮다 */
+  }
+  window.dispatchEvent(new Event('sayu:alerts-seen'))
+}
+/* 새 알림 수: 로그인했을 때만, 화면에 돌아올 때마다 다시 센다 */
+export function useNewAlertCount() {
+  const session = useSession()
+  const me = session?.user.id
+  const [count, setCount] = useState(0)
+  useEffect(() => {
+    if (!me) return setCount(0)
+    let alive = true
+    const check = () =>
+      listSharedPosts()
+        .then((posts) => {
+          const seen = alertsSeenAt()
+          if (alive) setCount(alertsFrom(posts, me).filter((a) => a.reply.created_at > seen).length)
+        })
+        .catch(() => {})
+    void check()
+    const onVisible = () => document.visibilityState === 'visible' && void check()
+    const onSeen = () => setCount(0)
+    document.addEventListener('visibilitychange', onVisible)
+    window.addEventListener('sayu:alerts-seen', onSeen)
+    return () => {
+      alive = false
+      document.removeEventListener('visibilitychange', onVisible)
+      window.removeEventListener('sayu:alerts-seen', onSeen)
+    }
+  }, [me])
+  return count
 }
