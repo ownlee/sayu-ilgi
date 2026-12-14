@@ -131,6 +131,7 @@ a.text-btn { text-decoration: none; }
   box-shadow: var(--shadow-card);
 }
 .thread + .thread { margin-top: var(--space-4); }
+.thread-list > .pick-item > .thread { margin-top: 0; }
 .thread__foot {
   margin: var(--space-4) calc(-1 * var(--space-5)) 0; padding: var(--space-1) var(--space-5) var(--space-2);
   background: var(--paper); border-top: 1px solid var(--line);
@@ -217,3 +218,36 @@ a.text-btn { text-decoration: none; }
   background: transparent; color: var(--ink-2); font-size: var(--text-sm); cursor: pointer;
 }
 .share-pick .chip[aria-checked='true'] { border-color: var(--accent); color: var(--accent-ink); background: var(--accent-soft); }
+
+/* 내 글 여러 개 골라 거두기 */
+.pick-bar { display: flex; align-items: center; gap: var(--space-3); margin-top: var(--space-3); min-height: 32px; }
+.pick-bar__count { flex: 1; font-size: var(--text-xs); color: var(--ink-3); }
+.pick-bar .text-btn { font-size: var(--text-xs); }
+.pick-bar + .thread-list { margin-top: var(--space-3); }
+.pick-item { position: relative; -webkit-touch-callout: none; }
+.pick-item + .pick-item { margin-top: var(--space-4); }
+.pick-item .thread + .thread { margin-top: 0; }
+.thread-list--picking .pick-item { user-select: none; -webkit-user-select: none; }
+.pick-item__cover {
+  position: absolute; inset: 0; z-index: 2;
+  display: flex; align-items: flex-start; justify-content: flex-end;
+  padding: var(--space-4); border: 0; border-radius: var(--radius-md);
+  background: transparent; cursor: pointer;
+}
+.pick-item__box {
+  width: 24px; height: 24px; border-radius: 50%;
+  border: 1.5px solid var(--line-strong); background: var(--paper-raised);
+}
+.pick-item--on .pick-item__cover { box-shadow: inset 0 0 0 1.5px var(--accent); }
+.pick-item--on .pick-item__box {
+  border-color: var(--accent); background: var(--accent)
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fbf8f2' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><path d='M6 12l4 4 8-8'/></svg>")
+    center / 16px no-repeat;
+}
+.pick-actions {
+  position: fixed; left: 0; right: 0; z-index: 30;
+  bottom: calc(var(--tabbar-height) + var(--safe-bottom));
+  padding: var(--space-3) var(--space-6);
+  background: var(--paper); border-top: 1px solid var(--line);
+}
+.pick-actions .btn { width: 100%; max-width: var(--content-max); display: block; margin: 0 auto; min-height: 50px; }
