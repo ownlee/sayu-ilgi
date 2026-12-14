@@ -22,6 +22,11 @@ import QuoteNew from '../screens/write/QuoteNew'
 import Questions from '../screens/today/Questions'
 import DesignSystem from '../screens/dev/DesignSystem'
 import Settings from '../screens/settings/Settings'
+import Friends from '../screens/friends/Friends'
+import Invite from '../screens/friends/Invite'
+import Shared from '../screens/friends/Shared'
+import SharedPost from '../screens/friends/SharedPost'
+import Privacy from '../screens/friends/Privacy'
 
 const focusRoutes = ['/write', '/quote/new']
 const tabRoutes = ['/', '/archive', '/library']
@@ -48,6 +53,11 @@ function Shell() {
           <Route path="/library/:id" element={<BookDetail />} />
           <Route path="/questions" element={<Questions />} />
           <Route path="/settings" element={<Settings />} />
+          <Route path="/friends" element={<Friends />} />
+          <Route path="/invite/:code" element={<Invite />} />
+          <Route path="/shared" element={<Shared />} />
+          <Route path="/shared/:id" element={<SharedPost />} />
+          <Route path="/privacy" element={<Privacy />} />
           <Route path="/write" element={<Write />} />
           <Route path="/quote/new" element={<QuoteNew />} />
           <Route path="/design" element={<DesignSystem />} />

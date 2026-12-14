@@ -11,6 +11,7 @@ import { relativeDay } from '../../data/sample'
 import { addLink, deleteEntry, removeLink } from '../../data/db'
 import { useEntries, useEntry, useLinksOf, useNotes, useQuotes } from '../../data/useData'
 import LinkPicker from './LinkPicker'
+import ShareLine from '../friends/ShareLine'
 import { questions } from '../../data/seed/questions'
 import type { LinkTarget } from '../../data/types'
 import './archive.css'
@@ -83,6 +84,8 @@ export default function EntryDetail() {
       {notes.map((n) => (
         <Annotation key={n.id} label={`${modeLabel[n.mode]} · 주석`}>{n.body}</Annotation>
       ))}
+
+      <ShareLine entry={entry} question={question} />
 
       <section className="entry-detail__linked">
         <h2 className="eyebrow">이어 둔 생각</h2>

@@ -34,3 +34,10 @@
   bottom: calc(var(--tabbar-height) + var(--safe-bottom) + var(--space-5));
   text-align: center; font-size: var(--text-sm); color: var(--accent-ink);
 }
+
+.settings__row {
+  display: flex; align-items: center; justify-content: space-between;
+  min-height: 52px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  color: var(--ink); text-decoration: none; font-size: var(--text-md);
+}
+.settings__row svg { color: var(--ink-3); }

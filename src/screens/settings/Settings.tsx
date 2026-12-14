@@ -5,8 +5,8 @@
   - 모두 지우기 (되돌릴 수 없음 — 두 번 묻는다)
 */
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { ChevronLeft, Download } from 'lucide-react'
+import { Link, useNavigate } from 'react-router-dom'
+import { ChevronLeft, ChevronRight, Download } from 'lucide-react'
 import { Button, Toggle } from '../../design/components'
 import { clearAll, db, getSetting, setSetting } from '../../data/db'
 import { useBooks, useEntries, useLinks, useQuotes } from '../../data/useData'
@@ -79,6 +79,14 @@ export default function Settings() {
           description={aiDefault ? '쓰기 화면이 켜진 상태로 열려요' : '꺼짐 · 쓸 때마다 직접 켜요'}
         />
         <p className="settings__note">어느 쪽이든 쓰는 중에 언제나 켜고 끌 수 있어요.</p>
+      </section>
+
+      <section className="settings__block">
+        <h2 className="eyebrow">친구</h2>
+        <Link to="/friends" className="settings__row">
+          친구와 나누기 <ChevronRight size={16} strokeWidth={1.5} />
+        </Link>
+        <p className="settings__note">고른 글만 친구에게 보여 주고 답글을 주고받아요. 로그인은 여기서만 해요.</p>
       </section>
 
       <section className="settings__block">

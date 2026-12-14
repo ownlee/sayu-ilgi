@@ -9,6 +9,8 @@
 /* 날짜 */
 .home__top { display: flex; justify-content: space-between; align-items: center; }
 .home__date { font-family: var(--font-serif); font-size: var(--text-lg); font-weight: 400; color: var(--ink-2); }
+.home__icons { display: inline-flex; }
+.home__icons .home__lock + .home__lock { margin-left: 4px; }
 .home__lock {
   display: inline-flex; align-items: center; justify-content: center;
   width: 44px; height: 44px; margin-right: -12px;
