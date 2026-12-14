@@ -1,31 +1,32 @@
 /*
-  나눈 생각 (/shared) — 오늘 탭 위 작은 아이콘으로 들어온다
+  나눈 생각 (/shared) — 오늘 탭 위 '나 / 나눔' 전환으로 들어온다
   나와 친구들이 나눈 글을 최근 순으로. 새 답글이 있는 글에만 작은 점 하나.
   숫자 배지·좋아요 같은 경쟁 요소는 두지 않는다.
 */
-import { Link, useNavigate } from 'react-router-dom'
-import { ChevronLeft, UsersRound } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { UsersRound } from 'lucide-react'
+import { ViewSwitch } from '../../design/components'
 import { relativeDay } from '../../data/sample'
 import { friendlyError, useSession } from '../../sharing/client'
 import { hasNewReplies, listSharedPosts, useRemote } from '../../sharing/api'
+import '../today/home.css'
 import './friends.css'
 
 export default function Shared() {
-  const navigate = useNavigate()
   const session = useSession()
   const me = session?.user.id
 
   return (
-    <main className="share">
-      <header className="share__top">
-        <button type="button" className="share__back" aria-label="뒤로" onClick={() => navigate(-1)}>
-          <ChevronLeft size={24} strokeWidth={1.5} />
-        </button>
-        <Link to="/friends" className="share__icon" aria-label="친구">
-          <UsersRound size={19} strokeWidth={1.5} />
-        </Link>
+    <main className="share share--tab">
+      <header className="home__top">
+        <h1 className="home__date">나눈 생각</h1>
+        <span className="home__icons">
+          <ViewSwitch current="shared" />
+          <Link to="/friends" className="home__lock" aria-label="친구">
+            <UsersRound size={18} strokeWidth={1.5} />
+          </Link>
+        </span>
       </header>
-      <h1 className="share__title serif">나눈 생각</h1>
 
       {session === undefined && <p className="share__muted">확인하는 중…</p>}
       {session === null && (

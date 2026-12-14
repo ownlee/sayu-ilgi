@@ -5,6 +5,8 @@
   padding: calc(var(--safe-top) + var(--space-2)) var(--space-6)
     calc(var(--tabbar-height) + var(--safe-bottom) + 112px);
 }
+.share--tab { padding-top: calc(var(--safe-top) + var(--space-10)); }
+.share--tab .shared-list { margin-top: var(--space-6); }
 .share__top { display: flex; align-items: center; justify-content: space-between; min-height: 52px; margin-left: calc(var(--space-3) * -1); }
 .share__back {
   display: inline-flex; align-items: center; justify-content: center;

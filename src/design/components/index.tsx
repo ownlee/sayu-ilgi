@@ -3,7 +3,7 @@
   화면을 만들 때는 이 부품들을 가져다 조립합니다.
 */
 import { useEffect, useState, type ButtonHTMLAttributes, type ReactNode } from 'react'
-import { NavLink } from 'react-router-dom'
+import { Link, NavLink, useLocation } from 'react-router-dom'
 import { Archive, ChevronLeft, Library, PenLine, Sun } from 'lucide-react'
 import { useKeyboardInset } from '../../screens/write/useKeyboardInset'
 import './components.css'
@@ -73,17 +73,42 @@ const tabs = [
   { to: '/library', label: '서재', icon: Library },
 ]
 export function TabBar() {
+  const { pathname } = useLocation()
+  // '나눔' 화면(/shared)도 오늘 탭 안의 한 면이라 '오늘'을 켜 둔다
+  const sharedView = pathname === '/shared'
   return (
     <nav className="tabbar" aria-label="주요 화면">
       <div className="tabbar__inner">
-        {tabs.map(({ to, label, icon: Icon }) => (
-          <NavLink key={to} to={to} end className="tabbar__item">
-            <Icon size={22} strokeWidth={1.5} aria-hidden />
-            {label}
-          </NavLink>
-        ))}
+        {tabs.map(({ to, label, icon: Icon }) =>
+          to === '/' && sharedView ? (
+            <Link key={to} to={to} className="tabbar__item" aria-current="page">
+              <Icon size={22} strokeWidth={1.5} aria-hidden />
+              {label}
+            </Link>
+          ) : (
+            <NavLink key={to} to={to} end className="tabbar__item">
+              <Icon size={22} strokeWidth={1.5} aria-hidden />
+              {label}
+            </NavLink>
+          ),
+        )}
       </div>
     </nav>
+  )
+}
+
+/* ── 오늘 탭 위 '나 / 나눔' 전환 ──
+   나: 내 기록만 있는 홈 / 나눔: 친구들과 나눈 글. 두 면은 섞지 않는다 */
+export function ViewSwitch({ current }: { current: 'me' | 'shared' }) {
+  return (
+    <span className="view-switch" role="tablist" aria-label="보기 전환">
+      <Link to="/" replace role="tab" aria-selected={current === 'me'} className="view-switch__item">
+        나
+      </Link>
+      <Link to="/shared" replace role="tab" aria-selected={current === 'shared'} className="view-switch__item">
+        나눔
+      </Link>
+    </span>
   )
 }
 

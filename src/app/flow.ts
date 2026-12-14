@@ -7,7 +7,7 @@
 import { useEffect, useLayoutEffect, useRef, type RefObject } from 'react'
 import { useNavigate, useNavigationType, type Location } from 'react-router-dom'
 
-const TABS = ['/', '/archive', '/library']
+const TABS = ['/', '/shared', '/archive', '/library']
 export type Motion = 'none' | 'forward' | 'back' | 'fade'
 
 export function usePageMotion(location: Location): Motion {

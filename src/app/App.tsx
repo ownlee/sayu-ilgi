@@ -29,7 +29,7 @@ import SharedPost from '../screens/friends/SharedPost'
 import Privacy from '../screens/friends/Privacy'
 
 const focusRoutes = ['/write', '/quote/new']
-const tabRoutes = ['/', '/archive', '/library']
+const tabRoutes = ['/', '/shared', '/archive', '/library']
 
 function Shell() {
   const location = useLocation()

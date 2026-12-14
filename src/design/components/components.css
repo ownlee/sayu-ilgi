@@ -409,3 +409,17 @@ body[data-editor] .write-fab { display: none; }
   10%, 85% { opacity: 1; transform: translate(-50%, 0); }
   100% { opacity: 0; transform: translate(-50%, 0); }
 }
+
+/* ── 나 / 나눔 전환: 가는 선 알약, 고른 쪽만 종이가 살짝 올라온다 ── */
+.view-switch {
+  display: inline-flex; padding: 2px;
+  border: 1px solid var(--line-strong); border-radius: var(--radius-pill);
+}
+.view-switch__item {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 48px; height: 30px; padding: 0 var(--space-3);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-xs); color: var(--ink-3); text-decoration: none;
+  transition: background var(--duration) var(--ease), color var(--duration) var(--ease);
+}
+.view-switch__item[aria-selected='true'] { background: var(--paper-raised); color: var(--ink); box-shadow: 0 0 0 1px var(--line); }

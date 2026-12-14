@@ -5,8 +5,8 @@
 */
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { ArrowRight, ChevronRight, MessageSquareText, RefreshCw, Settings } from 'lucide-react'
-import { Card, Quote } from '../../design/components'
+import { ArrowRight, ChevronRight, RefreshCw, Settings } from 'lucide-react'
+import { Card, Quote, ViewSwitch } from '../../design/components'
 import { questionIndexForDate, questions } from '../../data/seed/questions'
 import { saveEntry } from '../../data/db'
 import { useLinksOf, useQuotes, useResurfaced, useMyQuestions } from '../../data/useData'
@@ -55,9 +55,7 @@ export default function Home() {
       <header className="home__top">
         <h1 className="home__date">{dateLabel}</h1>
         <span className="home__icons">
-          <Link to="/shared" className="home__lock" aria-label="나눈 생각">
-            <MessageSquareText size={18} strokeWidth={1.5} />
-          </Link>
+          <ViewSwitch current="me" />
           <Link to="/settings" className="home__lock" aria-label="설정">
             <Settings size={18} strokeWidth={1.5} />
           </Link>
