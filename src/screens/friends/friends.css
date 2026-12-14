@@ -244,10 +244,3 @@ a.text-btn { text-decoration: none; }
     url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fbf8f2' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><path d='M6 12l4 4 8-8'/></svg>")
     center / 16px no-repeat;
 }
-.pick-actions {
-  position: fixed; left: 0; right: 0; z-index: 30;
-  bottom: calc(var(--tabbar-height) + var(--safe-bottom));
-  padding: var(--space-3) var(--space-6);
-  background: var(--paper); border-top: 1px solid var(--line);
-}
-.pick-actions .btn { width: 100%; max-width: var(--content-max); display: block; margin: 0 auto; min-height: 50px; }

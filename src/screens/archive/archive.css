@@ -229,3 +229,28 @@
   background: var(--paper); border: 1px solid var(--ink-3);
 }
 .cluster__item:first-child .cluster__dot { background: var(--ink-3); }
+
+/* 흐름: 종류로 거르기 (한 줄 가로 스크롤) */
+.kind-chips {
+  display: flex; gap: var(--space-2); overflow-x: auto;
+  margin: var(--space-5) calc(-1 * var(--space-6)) 0; padding: 0 var(--space-6) var(--space-1);
+  scrollbar-width: none;
+}
+.kind-chips::-webkit-scrollbar { display: none; }
+.kind-chips .chip { flex-shrink: 0; white-space: nowrap; }
+.kind-chips__n { margin-left: 2px; font-size: var(--text-xs); color: var(--ink-3); }
+
+/* 여러 개 골라 지우기 */
+.pick-line { display: flex; align-items: center; gap: var(--space-3); margin-top: var(--space-3); min-height: 32px; }
+.pick-line__count { flex: 1; font-size: var(--text-xs); color: var(--ink-3); }
+.pick-line .text-btn { font-size: var(--text-xs); }
+.entry-row__li { -webkit-touch-callout: none; }
+.entry-row--pick {
+  display: flex; align-items: center; gap: var(--space-4); width: 100%;
+  border-top: 0; border-left: 0; border-right: 0; background: none; text-align: left; cursor: pointer;
+  user-select: none; -webkit-user-select: none; font: inherit;
+}
+.entry-row__pick-text { flex: 1; min-width: 0; }
+.entry-row--pick .entry-row__meta, .entry-row--pick .entry-row__question, .entry-row--pick .entry-row__body { display: flex; }
+.entry-row--pick .entry-row__question, .entry-row--pick .entry-row__body { display: block; }
+.entry-row--pick[aria-checked='true'] .entry-row__body { color: var(--ink); }

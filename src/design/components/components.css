@@ -434,3 +434,21 @@ body[data-editor] .write-fab { display: none; }
   min-height: 32px; padding: 0 var(--space-3); border: 0; border-radius: 999px;
   background: rgba(251, 248, 242, 0.16); color: var(--paper); font-size: var(--text-sm); cursor: pointer;
 }
+
+/* 여러 개 골라 한 번에 (나눔 거두기, 아카이브 지우기): 탭 막대 바로 위 고정 버튼 */
+.pick-actions {
+  position: fixed; left: 0; right: 0; z-index: 30;
+  bottom: calc(var(--tabbar-height) + var(--safe-bottom));
+  padding: var(--space-3) var(--space-6);
+  background: var(--paper); border-top: 1px solid var(--line);
+}
+.pick-actions .btn { width: 100%; max-width: var(--content-max); display: block; margin: 0 auto; min-height: 50px; }
+.pick-check {
+  flex-shrink: 0; width: 24px; height: 24px; border-radius: 50%;
+  border: 1.5px solid var(--line-strong); background: var(--paper-raised);
+}
+[aria-checked='true'] > .pick-check {
+  border-color: var(--accent); background: var(--accent)
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fbf8f2' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><path d='M6 12l4 4 8-8'/></svg>")
+    center / 16px no-repeat;
+}

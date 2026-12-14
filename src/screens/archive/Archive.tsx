@@ -8,6 +8,9 @@
 */
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { Button, Sheet, showToast } from '../../design/components'
+import { deleteEntry } from '../../data/db'
+import { useLongPress } from '../../app/useLongPress'
 import { CalendarDays, List, Search, X } from 'lucide-react'
 import { bookEvents, relativeDay } from '../../data/sample'
 import { useBooks, useEntries, useLinks, useNotes, useQuotes } from '../../data/useData'
@@ -48,6 +51,36 @@ export default function Archive() {
   const [month, setMonth] = useState(() => new Date())
   const [pickedDay, setPickedDay] = useState<string | null>(null)
   const [searching, setSearching] = useState(false)
+  // 흐름 보기에서 종류로 거르기 (자유 기록·질문·문장)
+  const [kind, setKind] = useRemembered<EntryKind | 'all'>('sayu:archive-kind', 'all')
+  // 여러 개 골라 한 번에 지우기: 기록을 꾹 누르거나 '고르기'로 시작
+  const [picking, setPicking] = useState(false)
+  const [picked, setPicked] = useState<Set<string>>(new Set())
+  const [asking, setAsking] = useState(false)
+  const startPicking = (first?: string) => {
+    setPicking(true)
+    setPicked(new Set(first ? [first] : []))
+  }
+  const stopPicking = () => {
+    setPicking(false)
+    setPicked(new Set())
+  }
+  const toggle = (id: string) =>
+    setPicked((prev) => {
+      const next = new Set(prev)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
+  const longPress = useLongPress((id) => startPicking(id))
+  const pick = { picking, picked, toggle, longPress }
+  const removePicked = async () => {
+    const ids = [...picked]
+    for (const id of ids) await deleteEntry(id)
+    setAsking(false)
+    stopPicking()
+    showToast(`${ids.length}개 기록을 지웠어요`)
+  }
 
   const allLinks = useLinks()
   const allEntries = useEntries()
@@ -57,22 +90,33 @@ export default function Archive() {
   const q = query.trim().toLowerCase()
   const questionOf = (id?: string) => questions.find((x) => x.id === id)?.text
 
-  const books = useMemo(() => bookEvents(allBooks).filter((b) => !q || b.title.toLowerCase().includes(q)), [q, allBooks])
+  const books = useMemo(
+    () => bookEvents(allBooks).filter((b) => !q || b.title.toLowerCase().includes(q)),
+    [q, allBooks],
+  )
 
   const entries = useMemo(
-    () => allEntries.filter((e) => !q || [e.body, e.questionText, questionOf(e.questionId)].some((t) => t?.toLowerCase().includes(q))),
+    () =>
+      allEntries.filter(
+        (e) => !q || [e.body, e.questionText, questionOf(e.questionId)].some((t) => t?.toLowerCase().includes(q)),
+      ),
     [q, allEntries],
+  )
+
+  const flowEntries = useMemo(
+    () => (kind === 'all' ? entries : entries.filter((e) => e.kind === kind)),
+    [entries, kind],
   )
 
   /* 달별로 묶기 */
   const byMonth = useMemo(() => {
     const map = new Map<string, Entry[]>()
-    for (const e of entries) {
+    for (const e of flowEntries) {
       const k = monthLabel(e.createdAt)
       map.set(k, [...(map.get(k) ?? []), e])
     }
     return [...map.entries()]
-  }, [entries])
+  }, [flowEntries])
 
   const countIn = (c: string) => entries.filter((e) => groupOf(e) === c).length
 
@@ -80,7 +124,15 @@ export default function Archive() {
   const resolve = (t: LinkTarget) => {
     if (t.type === 'entry') {
       const e = allEntries.find((x) => x.id === t.id)
-      return e && { to: `/entry/${e.id}`, label: kindLabel[e.kind], text: e.body, when: relativeDay(e.createdAt), at: e.createdAt }
+      return (
+        e && {
+          to: `/entry/${e.id}`,
+          label: kindLabel[e.kind],
+          text: e.body,
+          when: relativeDay(e.createdAt),
+          at: e.createdAt,
+        }
+      )
     }
     const qt = allQuotes.find((x) => x.id === t.id)
     return qt && { to: '/library', label: '문장', text: qt.text, when: relativeDay(qt.createdAt), at: qt.createdAt }
@@ -166,8 +218,23 @@ export default function Archive() {
       )}
 
       <div className="archive__views">
-        {([['flow', '흐름'], ['topic', '주제'], ['links', '연결']] as const).map(([v, label]) => (
-          <button key={v} type="button" className="view-btn" aria-pressed={view === v} onClick={() => setView(v)}>
+        {(
+          [
+            ['flow', '흐름'],
+            ['topic', '주제'],
+            ['links', '연결'],
+          ] as const
+        ).map(([v, label]) => (
+          <button
+            key={v}
+            type="button"
+            className="view-btn"
+            aria-pressed={view === v}
+            onClick={() => {
+              stopPicking()
+              setView(v)
+            }}
+          >
             {label}
           </button>
         ))}
@@ -186,6 +253,47 @@ export default function Archive() {
         )}
       </div>
 
+      {/* 흐름: 종류로 거르기 */}
+      {view === 'flow' && (
+        <div className="kind-chips" role="group" aria-label="종류로 거르기">
+          {(['all', 'free', 'question', 'quote-note'] as const).map((k) => {
+            const n = k === 'all' ? entries.length : entries.filter((e) => e.kind === k).length
+            if (k !== 'all' && !n) return null
+            return (
+              <button key={k} type="button" className="chip" aria-pressed={kind === k} onClick={() => setKind(k)}>
+                {k === 'all' ? '모두' : kindLabel[k]} <span className="kind-chips__n">{n}</span>
+              </button>
+            )
+          })}
+        </div>
+      )}
+      {view !== 'links' && (
+        <div className="pick-line">
+          {picking ? (
+            <>
+              <span className="pick-line__count">{picked.size}개 골랐어요</span>
+              <button
+                type="button"
+                className="text-btn"
+                onClick={() => setPicked(new Set((view === 'flow' ? flowEntries : entries).map((e) => e.id)))}
+              >
+                {view === 'flow' && kind !== 'all' ? `${kindLabel[kind]} 모두 고르기` : '모두 고르기'}
+              </button>
+              <button type="button" className="text-btn" onClick={stopPicking}>
+                취소
+              </button>
+            </>
+          ) : (
+            <>
+              <span className="pick-line__count">꾹 누르면 여러 개를 골라 지울 수 있어요</span>
+              <button type="button" className="text-btn" onClick={() => startPicking()}>
+                고르기
+              </button>
+            </>
+          )}
+        </div>
+      )}
+
       {/* 흐름 — 목록 */}
       {view === 'flow' &&
         flowMode === 'list' &&
@@ -195,7 +303,7 @@ export default function Archive() {
               <h2 className="archive__month-label">{monthName}</h2>
               <ul className="entry-list">
                 {list.map((e) => (
-                  <EntryRow key={e.id} entry={e} question={questionOf(e.questionId)} />
+                  <EntryRow key={e.id} entry={e} question={questionOf(e.questionId)} {...pick} />
                 ))}
               </ul>
             </section>
@@ -213,8 +321,8 @@ export default function Archive() {
               setMonth(d)
               setPickedDay(null)
             }}
-            entries={entries}
-            books={books}
+            entries={flowEntries}
+            books={kind === 'all' ? books : []}
             selected={pickedDay}
             onSelect={setPickedDay}
           />
@@ -222,12 +330,16 @@ export default function Archive() {
             <section className="archive__day">
               <h2 className="archive__month-label">{pickedDay.replace(/-/g, '. ')}</h2>
               <ul className="entry-list">
-                {books
+                {(kind === 'all' && !picking ? books : [])
                   .filter((b) => dayKey(b.at) === pickedDay)
                   .map((b) => (
                     <li key={`${b.bookId}-${b.what}`}>
                       <Link to={`/library/${b.bookId}`} className="entry-row book-event">
-                        <span className="book-event__spine" style={{ background: b.tone ?? 'var(--line-strong)' }} aria-hidden />
+                        <span
+                          className="book-event__spine"
+                          style={{ background: b.tone ?? 'var(--line-strong)' }}
+                          aria-hidden
+                        />
                         <span>
                           <span className="entry-row__meta">
                             <span className="entry-row__kind">책 · {b.what}</span>
@@ -237,10 +349,10 @@ export default function Archive() {
                       </Link>
                     </li>
                   ))}
-                {entries
+                {flowEntries
                   .filter((e) => dayKey(e.createdAt) === pickedDay)
                   .map((e) => (
-                    <EntryRow key={e.id} entry={e} question={questionOf(e.questionId)} />
+                    <EntryRow key={e.id} entry={e} question={questionOf(e.questionId)} {...pick} />
                   ))}
               </ul>
             </section>
@@ -284,11 +396,15 @@ export default function Archive() {
                   </h2>
                   <ul className="entry-list">
                     {shown.map((e) => (
-                      <EntryRow key={e.id} entry={e} question={questionOf(e.questionId)} />
+                      <EntryRow key={e.id} entry={e} question={questionOf(e.questionId)} {...pick} />
                     ))}
                   </ul>
                   {!opened && list.length > 3 && (
-                    <button type="button" className="text-btn topic-more" onClick={() => setOpenTopics((v) => [...v, c])}>
+                    <button
+                      type="button"
+                      className="text-btn topic-more"
+                      onClick={() => setOpenTopics((v) => [...v, c])}
+                    >
                       {list.length - 3}개 더 보기
                     </button>
                   )}
@@ -327,6 +443,27 @@ export default function Archive() {
           {!clusters.length && <p className="archive__none">이어 둔 생각이 없어요</p>}
         </>
       )}
+      {picking && (
+        <div className="pick-actions">
+          <Button disabled={!picked.size} onClick={() => setAsking(true)}>
+            {picked.size ? `${picked.size}개 지우기` : '지울 기록을 골라 주세요'}
+          </Button>
+        </div>
+      )}
+      <Sheet open={asking} title={`기록 ${picked.size}개를 지울까요?`} onClose={() => setAsking(false)}>
+        <p className="actions__warn">
+          글과 함께 달린 주석, 이어 둔 연결도 사라져요. 되돌릴 수 없어요. 친구에게 나눈 글은 나눔 화면에 남아 있으니,
+          내리려면 나눔에서 거둬 주세요.
+        </p>
+        <div className="actions__row">
+          <Button variant="secondary" onClick={() => setAsking(false)}>
+            그만두기
+          </Button>
+          <button type="button" className="settings__danger" onClick={() => void removePicked()}>
+            지우기
+          </button>
+        </div>
+      </Sheet>
     </main>
   )
 }
@@ -354,19 +491,55 @@ function useRemembered<T>(key: string, initial: T) {
   return [value, set] as const
 }
 
-function EntryRow({ entry, question, showTopic }: { entry: Entry; question?: string; showTopic?: boolean }) {
+type Pick = {
+  picking?: boolean
+  picked?: Set<string>
+  toggle?: (id: string) => void
+  longPress?: ReturnType<typeof useLongPress>
+}
+function EntryRow({
+  entry,
+  question,
+  showTopic,
+  picking,
+  picked,
+  toggle,
+  longPress,
+}: { entry: Entry; question?: string; showTopic?: boolean } & Pick) {
   const notes = useNotes(entry.id)
+  const inner = (
+    <>
+      <span className="entry-row__meta">
+        <span className="entry-row__kind">{showTopic ? groupOf(entry) : kindLabel[entry.kind]}</span>
+        {entry.isDraft && <span className="entry-row__draft">쓰다 만 글</span>}
+        {AI_ENABLED && notes.length > 0 && <span className="entry-row__note">주석</span>}
+        <span className="entry-row__when">{relativeDay(entry.createdAt)}</span>
+      </span>
+      {(entry.questionText ?? question) && (
+        <span className="entry-row__question serif">{entry.questionText ?? question}</span>
+      )}
+      <span className="entry-row__body">{entry.body}</span>
+    </>
+  )
+  if (picking)
+    return (
+      <li>
+        <button
+          type="button"
+          role="checkbox"
+          aria-checked={!!picked?.has(entry.id)}
+          className="entry-row entry-row--pick"
+          onClick={() => toggle?.(entry.id)}
+        >
+          <span className="entry-row__pick-text">{inner}</span>
+          <span className="pick-check" aria-hidden />
+        </button>
+      </li>
+    )
   return (
-    <li>
+    <li className="entry-row__li" {...(longPress ? longPress(entry.id) : {})}>
       <Link to={`/entry/${entry.id}`} className="entry-row">
-        <span className="entry-row__meta">
-          <span className="entry-row__kind">{showTopic ? groupOf(entry) : kindLabel[entry.kind]}</span>
-          {entry.isDraft && <span className="entry-row__draft">쓰다 만 글</span>}
-          {AI_ENABLED && notes.length > 0 && <span className="entry-row__note">주석</span>}
-          <span className="entry-row__when">{relativeDay(entry.createdAt)}</span>
-        </span>
-        {(entry.questionText ?? question) && <span className="entry-row__question serif">{entry.questionText ?? question}</span>}
-        <span className="entry-row__body">{entry.body}</span>
+        {inner}
       </Link>
     </li>
   )
