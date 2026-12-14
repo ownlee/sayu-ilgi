@@ -11,7 +11,8 @@ import { viteSingleFile } from 'vite-plugin-singlefile'
 const single = process.env.SINGLE === '1'
 
 export default defineConfig({
-  base: './',
+  // 아티팩트(SINGLE)는 상대 경로, 웹 주소(Vercel)는 /invite/… 같은 두 단계 주소에서도 파일을 찾도록 절대 경로
+  base: single ? './' : '/',
   plugins: [react(), ...(single ? [viteSingleFile()] : [])],
   build: single ? { assetsInlineLimit: 100_000_000, cssCodeSplit: false } : {},
 })
