@@ -171,3 +171,40 @@ a.text-btn { text-decoration: none; }
 .thread__quote blockquote { margin: 0; font-size: var(--text-md); line-height: 1.85; color: var(--ink); white-space: pre-wrap; }
 .thread__quote figcaption { margin-top: var(--space-2); font-size: var(--text-xs); color: var(--ink-3); }
 .thread__quote + .thread__body { margin-top: var(--space-3); }
+
+/* 누가 쓴 글인지 한눈에: 이름 첫 글자 동그라미 (브리프의 올리브·뮤트 블루·버건디·클레이 계열) */
+.thread__who { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
+.thread__name { font-size: var(--text-sm); font-weight: var(--weight-bold); color: var(--ink); }
+.thread__who .thread__meta { font-size: var(--text-xs); color: var(--ink-3); }
+.who {
+  display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+  width: 28px; height: 28px; border-radius: 50%;
+  font-size: 13px; font-weight: var(--weight-bold); line-height: 1;
+}
+.who--small { width: 18px; height: 18px; font-size: 10px; margin-right: 6px; vertical-align: -4px; }
+.who--me { border: 1px solid var(--line-strong); color: var(--ink-2); background: var(--paper); }
+.who--0 { background: #e3e6d6; color: #566040; }  /* 올리브 */
+.who--1 { background: #e4e9ec; color: #34495a; }  /* 뮤트 블루 */
+.who--2 { background: #efdfe0; color: #7a3a44; }  /* 버건디 */
+.who--3 { background: #f1e3d8; color: #8a5639; }  /* 클레이 */
+.who--4 { background: #e6e1ef; color: #564a6e; }  /* 라벤더 그레이 */
+.reply__label { display: flex; align-items: center; }
+.reply__label .reply__name { margin-right: 4px; }
+
+/* 사람별로 골라 보기 (서재 책 필터와 같은 한 줄 가로 스크롤) */
+.who-filters {
+  display: flex; gap: var(--space-2); overflow-x: auto;
+  margin: var(--space-5) calc(-1 * var(--space-6)) 0; padding: 0 var(--space-6) var(--space-1);
+  scrollbar-width: none;
+}
+.who-filters::-webkit-scrollbar { display: none; }
+.who-chip {
+  display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; white-space: nowrap;
+  height: 34px; padding: 0 var(--space-3) 0 var(--space-2);
+  border: 1px solid var(--line); border-radius: var(--radius-pill);
+  background: transparent; color: var(--ink-2); font-size: var(--text-sm); cursor: pointer;
+}
+.who-chip--all { padding: 0 var(--space-4); }
+.who-chip[aria-pressed='true'] { border-color: var(--ink-2); color: var(--ink); background: var(--paper-raised); }
+.who-chip .who--small { margin-right: 0; vertical-align: 0; }
+.who-filters + .thread-list { margin-top: var(--space-4); }

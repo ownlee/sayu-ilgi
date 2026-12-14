@@ -9,7 +9,7 @@ import { UsersRound } from 'lucide-react'
 import { ViewSwitch } from '../../design/components'
 import { friendlyError, useSession } from '../../sharing/client'
 import { hasNewReplies, listSharedPosts, markSeen, useRemote } from '../../sharing/api'
-import Thread from './Thread'
+import Thread, { Who } from './Thread'
 import '../today/home.css'
 import './friends.css'
 
@@ -44,6 +44,7 @@ function PostList({ me }: { me: string }) {
   const posts = useRemote(() => listSharedPosts(), [me])
   // 새 답글 점: 처음 보여 줄 때 한 번 정해 두고, 본 것으로 기록한다
   const [fresh, setFresh] = useState<Set<string> | null>(null)
+  const [who, setWho] = useState<string | null>(null)
   useEffect(() => {
     if (!posts.data || fresh) return
     setFresh(new Set(posts.data.filter((p) => hasNewReplies(p, me)).map((p) => p.id)))
@@ -60,11 +61,48 @@ function PostList({ me }: { me: string }) {
       </p>
     )
 
+  // 사람별로 골라 보기: 나 → 최근에 나눈 친구 순
+  const people: { id: string; name: string }[] = []
+  for (const p of posts.data)
+    if (!people.some((x) => x.id === p.author_id))
+      people.push({ id: p.author_id, name: p.author_id === me ? '나' : (p.author?.display_name ?? '친구') })
+  people.sort((a, b) => (a.id === me ? -1 : b.id === me ? 1 : 0))
+  const shown = who ? posts.data.filter((p) => p.author_id === who) : posts.data
+
   return (
-    <div className="thread-list">
-      {posts.data.map((p) => (
-        <Thread key={p.id} post={p} me={me} onChanged={posts.reload} onGone={posts.reload} linkToPost fresh={fresh?.has(p.id)} />
-      ))}
-    </div>
+    <>
+      {people.length > 1 && (
+        <div className="who-filters" role="group" aria-label="사람별로 보기">
+          <button type="button" className="who-chip who-chip--all" aria-pressed={!who} onClick={() => setWho(null)}>
+            모두
+          </button>
+          {people.map((x) => (
+            <button
+              key={x.id}
+              type="button"
+              className="who-chip"
+              aria-pressed={who === x.id}
+              onClick={() => setWho(x.id)}
+            >
+              <Who id={x.id} name={x.name} me={x.id === me} small />
+              {x.name}
+            </button>
+          ))}
+        </div>
+      )}
+      <div className="thread-list">
+        {shown.map((p) => (
+          <Thread
+            key={p.id}
+            post={p}
+            me={me}
+            onChanged={posts.reload}
+            onGone={posts.reload}
+            linkToPost
+            fresh={fresh?.has(p.id)}
+          />
+        ))}
+      </div>
+    </>
   )
 }
