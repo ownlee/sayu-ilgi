@@ -1,0 +1,114 @@
+/* 홈 v3 — 카드 없이 글자와 여백으로 */
+.home {
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: calc(var(--safe-top) + var(--space-10)) var(--space-6)
+    calc(var(--tabbar-height) + var(--safe-bottom) + 112px);
+}
+
+/* 날짜 */
+.home__top { display: flex; justify-content: space-between; align-items: center; }
+.home__date { font-family: var(--font-serif); font-size: var(--text-lg); font-weight: 400; color: var(--ink-2); }
+.home__lock {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 44px; height: 44px; margin-right: -12px;
+  color: var(--ink-3); text-decoration: none;
+  border: 0; background: none; padding: 0; cursor: pointer; /* button으로 쓸 때 기본 회색 상자 지우기 */
+}
+
+/* 생각 적는 칸: 진짜 종이 한 장
+   - 종이 그림(요철·섬유·들쭉날쭉한 가장자리)을 border-image로 늘려 붙임
+     → 글이 길어져도 가장자리 모양은 그대로, 가운데만 늘어남
+   - 그림자는 종이 모양을 따라감(drop-shadow), 살짝 기울여 놓음 */
+.line { margin-top: var(--space-6); }
+.line__input {
+  display: block;
+  width: 100%;
+  min-height: 150px;
+  padding: var(--space-1) var(--space-2);
+  border: 0;
+  background: transparent;
+  font-size: var(--text-md);
+  line-height: 1.9;
+  color: var(--sheet-ink);
+  resize: none;
+  overflow: hidden;
+}
+.line__input::placeholder { color: var(--sheet-hint); }
+.line__input:focus { outline: none; }
+.line__foot {
+  margin-top: var(--space-2);
+  display: flex; justify-content: space-between; align-items: center;
+  min-height: 36px; font-size: var(--text-xs); color: var(--ink-3);
+}
+.line__saved { color: var(--accent-ink); }
+
+/* 덩어리 사이 넓은 간격 */
+.block { margin-top: var(--space-14); }
+.block__foot { display: flex; gap: var(--space-5); margin-top: var(--space-3); }
+.hint { font-size: var(--text-sm); color: var(--ink-2); margin-bottom: var(--space-3); }
+
+/* 오늘의 질문: 글자 자체가 누르는 곳 */
+.question {
+  display: block; width: 100%; padding: 0;
+  border: 0; background: none; text-align: left; cursor: pointer;
+  font-size: var(--text-lg); line-height: 1.65; color: var(--ink);
+}
+
+
+/* 생각 칸과 질문이 한 흐름으로 이어지게: 간격을 좁히고 '혹은' 으로 잇기 */
+.block--joined { margin-top: var(--space-5); }
+
+/* 주제별 질문 둘러보기 */
+.home__browse { margin-top: var(--space-1); text-decoration: none; }
+
+/* 다시 만나는 생각 카드 */
+.memory-card__body { font-size: var(--text-md); }
+.memory-card__linked { margin: var(--space-4) 0 var(--space-2); padding-top: var(--space-4); border-top: 1px solid var(--line); }
+.memory-card__linked .quote { font-size: var(--text-md); }
+
+/* 주제별 질문 */
+.questions__title { font-size: var(--text-2xl); font-weight: 500; margin-top: var(--space-2); }
+.questions__chips { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-5); }
+/* 주제별 질문 화면 위쪽 갈래 칩: 한 줄로 두고 옆으로 밀기 (서재 책 필터와 같은 방식)
+   화면 양 끝까지 늘려서 다음 칩이 살짝 잘려 보이게 함 */
+.questions > .questions__chips {
+  flex-wrap: nowrap; overflow-x: auto;
+  margin-left: calc(-1 * var(--space-6)); margin-right: calc(-1 * var(--space-6));
+  padding: 0 var(--space-6) var(--space-1);
+  scroll-padding: 0 var(--space-6);
+  scrollbar-width: none; -webkit-overflow-scrolling: touch;
+}
+.questions > .questions__chips::-webkit-scrollbar { display: none; }
+.questions > .questions__chips .chip { flex-shrink: 0; white-space: nowrap; }
+.questions__list { list-style: none; margin: var(--space-3) 0 0; padding: 0; }
+.questions__item {
+  display: block; width: 100%; padding: var(--space-5) 0;
+  border: 0; border-bottom: 1px solid var(--line);
+  background: none; text-align: left; cursor: pointer; color: inherit;
+}
+.questions__cat { display: block; font-size: var(--text-xs); color: var(--ink-3); margin-bottom: var(--space-2); }
+.questions__text { font-size: var(--text-lg); line-height: 1.6; }
+
+/* 내가 넣은 질문 */
+.questions__add { margin: var(--space-4) 0 0; display: inline-flex; align-items: center; gap: var(--space-1); }
+.questions__row { display: flex; align-items: flex-start; }
+.questions__row .questions__item { flex: 1; }
+.questions__meta { display: flex; align-items: center; gap: var(--space-2); }
+.questions__mine {
+  font-size: 10px; color: var(--accent);
+  border: 1px solid var(--line-strong); border-radius: 999px; padding: 1px 6px;
+}
+.questions__del {
+  flex-shrink: 0; width: 36px; height: 36px; margin-top: var(--space-3);
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 0; background: none; color: var(--ink-3); cursor: pointer;
+}
+.questions__field { margin-bottom: var(--space-4); }
+.questions__chips--sheet { margin-bottom: var(--space-5); }
+
+/* 주제별 질문의 뒤로가기 — 왼쪽 글자 선에 맞춤 */
+.questions__back { margin: 0 0 0 -12px; }
+
+/* 전체 화면에서 질문 쓰기: 질문은 세리프 큰 글씨로 */
+.editor .questions__field { min-height: 120px; font-size: var(--text-xl); line-height: 1.6; }

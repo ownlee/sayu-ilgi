@@ -1,0 +1,87 @@
+/* 문장 저장 화면 — 문장이 주인공, 나머지는 옅게 */
+.quote-screen {
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: calc(var(--safe-top) + var(--space-2)) var(--space-6) calc(var(--safe-bottom) + 120px);
+}
+.quote__bar { display: flex; align-items: center; min-height: 52px; margin-left: calc(var(--space-3) * -1); }
+.quote__icon {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 44px; height: 44px; border: 0; background: none; color: var(--ink-2); cursor: pointer;
+}
+
+/* 1. 문장 */
+.quote__text {
+  display: block;
+  width: 100%;
+  min-height: 96px;
+  margin: var(--space-4) 0 0;
+  padding: 0 0 0 var(--space-5);
+  border: 0;
+  border-left: 2px solid var(--line-strong);
+  background: transparent;
+  font-size: var(--text-xl);
+  line-height: 1.75;
+  color: var(--ink);
+  caret-color: var(--accent);
+  resize: none;
+  overflow: hidden;
+  word-break: keep-all;
+}
+.quote__text::placeholder { color: var(--ink-3); }
+.quote__text:focus { outline: none; border-left-color: var(--accent); }
+.quote__text--saved { min-height: 0; padding-bottom: var(--space-1); white-space: pre-wrap; }
+.quote__draft { margin-top: var(--space-2); font-size: var(--text-xs); color: var(--accent-ink); }
+
+/* 2·3. 아래 덩어리 */
+.quote__block { margin-top: var(--space-8); }
+
+/* 책·쪽 */
+.quote__book { display: flex; align-items: center; gap: var(--space-2); }
+.quote__picker { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.chip {
+  height: 34px; padding: 0 var(--space-4);
+  border: 1px solid var(--line); border-radius: var(--radius-pill);
+  background: transparent; color: var(--ink-2); font-size: var(--text-sm); cursor: pointer;
+}
+.chip--on { border-color: var(--accent); color: var(--accent-ink); background: var(--accent-soft); }
+.quote__clear {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 32px; height: 32px; border: 0; border-radius: 50%;
+  background: none; color: var(--ink-3); cursor: pointer;
+}
+.quote__page, .quote__newbook {
+  height: 34px; padding: 0 var(--space-3);
+  border: 0; border-bottom: 1px solid var(--line-strong);
+  background: transparent; font-size: var(--text-sm); color: var(--ink);
+}
+.quote__page { width: 64px; margin-left: auto; text-align: right; }
+.quote__newbook { flex: 1; min-width: 120px; }
+.quote__page::placeholder, .quote__newbook::placeholder { color: var(--ink-3); }
+.quote__page:focus, .quote__newbook:focus { outline: none; border-bottom-color: var(--accent); }
+
+/* 왜 남았는지 */
+.quote__why {
+  display: block; width: 100%; min-height: 72px;
+  padding: 0; border: 0; background: transparent;
+  font-size: var(--text-md); line-height: var(--leading-body); color: var(--ink);
+  caret-color: var(--accent); resize: none; overflow: hidden; word-break: keep-all;
+}
+.quote__why::placeholder { color: var(--ink-3); }
+.quote__why:focus { outline: none; }
+
+/* 저장 후 */
+.quote__done-label { font-size: var(--text-xs); color: var(--ink-3); }
+.quote__source { margin-top: var(--space-3); padding-left: var(--space-5); font-size: var(--text-xs); color: var(--ink-3); }
+.quote__why-saved { margin-top: var(--space-6); font-size: var(--text-md); color: var(--ink-2); }
+.quote__hint { margin-top: var(--space-8); font-size: var(--text-xs); color: var(--ink-3); }
+
+/* 아래 저장 막대 */
+.quote__bottom {
+  position: fixed; left: 0; right: 0; z-index: 20;
+  padding: var(--space-3) var(--space-6) calc(var(--space-3) + var(--safe-bottom));
+  background: linear-gradient(to bottom, transparent, var(--paper) 35%);
+  transition: bottom 180ms var(--ease);
+}
+.quote__bottom-inner { max-width: var(--content-max); margin: 0 auto; }
+.quote__bottom .btn { min-height: 50px; font-size: var(--text-md); }

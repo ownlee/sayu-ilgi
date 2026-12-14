@@ -1,0 +1,78 @@
+/* 앱 전체에 공통으로 적용되는 기본 모양 */
+@import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
+@import '@fontsource/noto-serif-kr/400.css';
+@import '@fontsource/noto-serif-kr/500.css';
+@import './tokens.css';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  background: var(--paper);
+}
+
+/* 화면 전체에 종이 결 */
+body {
+  background-image: var(--grain);
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-md);
+  line-height: var(--leading-body);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+h1, h2, h3, p {
+  margin: 0;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition-duration: 0ms !important;
+    animation-duration: 0ms !important;
+  }
+}
+
+.serif {
+  font-family: var(--font-serif);
+}
+
+/* 문제가 생겼을 때 보여 주는 안내 (빈 화면 방지) */
+.guard { padding: 15vh var(--space-6) 0; max-width: var(--content-max); margin: 0 auto; }
+.guard h1 { font-size: var(--text-xl); margin-bottom: var(--space-4); }
+.guard p { color: var(--ink-2); line-height: 1.75; font-size: var(--text-sm); }
+.guard__hint { margin-top: var(--space-4); color: var(--ink-3); font-size: var(--text-xs); }
+
+/* ── 화면 사이 움직임 (src/app/flow.ts) ──
+   들어갈 때: 오른쪽에서 살짝 / 뒤로: 왼쪽에서 살짝 / 탭끼리: 부드럽게 나타남
+   끝나면 아무 효과도 남기지 않는다 (고정 막대가 어긋나지 않게) */
+.page--forward { animation: page-forward 300ms cubic-bezier(0.2, 0.7, 0.2, 1); }
+.page--back { animation: page-back 260ms cubic-bezier(0.2, 0.7, 0.2, 1); }
+.page--fade { animation: page-fade 200ms ease-out; }
+@keyframes page-forward { from { opacity: 0; transform: translateX(14%); } }
+@keyframes page-back { from { opacity: 0.4; transform: translateX(-8%); } }
+@keyframes page-fade { from { opacity: 0; } }
