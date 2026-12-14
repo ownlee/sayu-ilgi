@@ -113,3 +113,7 @@
   background: var(--danger); color: var(--paper);
   font-size: var(--text-sm); font-weight: var(--weight-medium); cursor: pointer;
 }
+
+/* 링크로 쓴 글자 버튼: 밑줄 없이 다른 글자 버튼과 같게 */
+a.text-btn { text-decoration: none; }
+.share a { color: var(--accent); }
