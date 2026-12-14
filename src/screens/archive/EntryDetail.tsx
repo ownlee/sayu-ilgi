@@ -15,6 +15,7 @@ import ShareLine from '../friends/ShareLine'
 import { entryPayload } from '../../sharing/api'
 import { questions } from '../../data/seed/questions'
 import type { LinkTarget } from '../../data/types'
+import { AI_ENABLED } from '../../app/features'
 import './archive.css'
 
 const kindLabel = { free: '자유 기록', question: '질문', 'quote-note': '문장' } as const
@@ -82,7 +83,7 @@ export default function EntryDetail() {
       {question && <p className="entry-detail__question serif">{question}</p>}
       <p className="entry-detail__body">{entry.body}</p>
 
-      {notes.map((n) => (
+      {AI_ENABLED && notes.map((n) => (
         <Annotation key={n.id} label={`${modeLabel[n.mode]} · 주석`}>{n.body}</Annotation>
       ))}
 

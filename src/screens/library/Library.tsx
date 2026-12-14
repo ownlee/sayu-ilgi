@@ -9,11 +9,11 @@
   권수나 독서량을 세어 보여 주지 않음 (경쟁 느낌 피하기)
 */
 import { useEffect, useRef, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { ArrowDownAZ, Clock, EyeOff, ListOrdered, Lock, Plus, Search, X } from 'lucide-react'
 import { Button, EditorPage, Sheet } from '../../design/components'
 import { relativeDay } from '../../data/sample'
-import { checkHiddenCode, deleteBook, hasHiddenCode, reorderBooks, saveBook, setBookHidden, setHiddenCode } from '../../data/db'
+import { db, checkHiddenCode, deleteBook, hasHiddenCode, reorderBooks, saveBook, setBookHidden, setHiddenCode } from '../../data/db'
 import CodeSheet from './CodeSheet'
 import QuoteEditor from './QuoteEditor'
 import { autoTone } from '../../data/spineTones'
@@ -69,6 +69,21 @@ export default function Library() {
   const [editing, setEditing] = useState(false)
   const [filter, setFilter] = useState<ReadingStatus | 'all'>('all')
   const [editQuote, setEditQuote] = useState<Quote | null>(null)
+  // 나눈 글의 '내 기록에서 보기'로 들어오면 그 문장을 바로 연다 (한 번만)
+  const location = useLocation()
+  const openQuote = (location.state as { openQuote?: string } | null)?.openQuote
+  useEffect(() => {
+    if (!openQuote) return
+    void db.quotes.get(openQuote).then((q) => {
+      if (q) {
+        setView('quotes')
+        setEditQuote(q as Quote)
+      }
+      // 주소 이동 없이 표시만 지운다 (이동하면 화면이 새로 그려져 열린 문장이 닫힘)
+      window.history.replaceState({ ...window.history.state, usr: null }, '')
+    })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [openQuote])
   const [codeFor, setCodeFor] = useState<'set' | 'enter' | null>(null)
   const [unlocked, setUnlocked] = useState(false)
   const [pendingHide, setPendingHide] = useState<string | null>(null)

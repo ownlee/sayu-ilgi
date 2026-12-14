@@ -19,6 +19,7 @@ import { useEntry } from '../../data/useData'
 import type { WriteState } from './start'
 import { useSession, friendlyError } from '../../sharing/client'
 import { share as shareToFriends } from '../../sharing/api'
+import { AI_ENABLED } from '../../app/features'
 import './write.css'
 
 type Mode = 'together' | 'organize'
@@ -56,7 +57,7 @@ export default function Write() {
   const key = useMemo(() => draftKey(state), [state])
 
   const [text, setText] = useState(() => loadDraft(key))
-  const [ai, setAi] = useState(Boolean(state.ai))
+  const [ai, setAi] = useState(AI_ENABLED && Boolean(state.ai))
   const [mode, setMode] = useState<Mode>('together')
   // 친구와 나누기: 로그인했을 때만 보이고, 기본은 꺼짐 (개인 기록이 기본)
   const session = useSession()
@@ -75,7 +76,7 @@ export default function Write() {
 
   // 펜 버튼으로 바로 들어오면 AI는 설정의 기본값을 따름 (위 스위치로 언제든 바꿈)
   useEffect(() => {
-    if (state.ai === undefined) void getSetting('aiDefault', 'off').then((v) => setAi(v === 'on'))
+    if (AI_ENABLED && state.ai === undefined) void getSetting('aiDefault', 'off').then((v) => setAi(v === 'on'))
   }, [state.ai])
 
   // 처음 들어오면 바로 쓸 수 있게 커서를 둠
@@ -148,7 +149,7 @@ export default function Write() {
         </button>
 
         {isEdit && <span className="write__edit-label">글 고치기</span>}
-        {!saved && !isEdit && (
+        {AI_ENABLED && !saved && !isEdit && (
           <button
             type="button"
             role="switch"
@@ -206,7 +207,7 @@ export default function Write() {
       {!saved && (
         <div className="write__foot">
           {draftNotice && <p className="write__draft">쓰다 만 글을 불러왔어요</p>}
-          {share && <p className="write__draft">저장하면 서로 친구인 사람에게 이 글이 보여요. AI 주석은 나가지 않아요.</p>}
+          {share && <p className="write__draft">저장하면 서로 친구인 사람에게 이 글이 보여요.</p>}
           {ai ? (
             <span className="write__modes">
               <span className="write__modes-label">저장하면 글 아래에 주석이 달려요</span>

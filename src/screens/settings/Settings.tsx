@@ -10,6 +10,7 @@ import { ChevronLeft, ChevronRight, Download } from 'lucide-react'
 import { Button, Toggle } from '../../design/components'
 import { clearAll, db, getSetting, setSetting } from '../../data/db'
 import { useBooks, useEntries, useLinks, useQuotes } from '../../data/useData'
+import { AI_ENABLED } from '../../app/features'
 import './settings.css'
 
 export default function Settings() {
@@ -70,6 +71,7 @@ export default function Settings() {
       </header>
       <h1 className="settings__title serif">설정</h1>
 
+      {AI_ENABLED && (
       <section className="settings__block">
         <h2 className="eyebrow">AI 사유 파트너</h2>
         <Toggle
@@ -80,6 +82,7 @@ export default function Settings() {
         />
         <p className="settings__note">어느 쪽이든 쓰는 중에 언제나 켜고 끌 수 있어요.</p>
       </section>
+      )}
 
       <section className="settings__block">
         <h2 className="eyebrow">친구</h2>

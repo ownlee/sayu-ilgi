@@ -14,6 +14,7 @@ import { useBooks, useEntries, useLinks, useNotes, useQuotes } from '../../data/
 import { questions } from '../../data/seed/questions'
 import type { Entry, EntryKind, LinkTarget, QuestionCategory } from '../../data/types'
 import MonthCalendar, { dayKey } from './MonthCalendar'
+import { AI_ENABLED } from '../../app/features'
 import './archive.css'
 
 const kindLabel: Record<EntryKind, string> = { free: '자유 기록', question: '질문', 'quote-note': '문장' }
@@ -361,7 +362,7 @@ function EntryRow({ entry, question, showTopic }: { entry: Entry; question?: str
         <span className="entry-row__meta">
           <span className="entry-row__kind">{showTopic ? groupOf(entry) : kindLabel[entry.kind]}</span>
           {entry.isDraft && <span className="entry-row__draft">쓰다 만 글</span>}
-          {notes.length > 0 && <span className="entry-row__note">주석</span>}
+          {AI_ENABLED && notes.length > 0 && <span className="entry-row__note">주석</span>}
           <span className="entry-row__when">{relativeDay(entry.createdAt)}</span>
         </span>
         {(entry.questionText ?? question) && <span className="entry-row__question serif">{entry.questionText ?? question}</span>}
