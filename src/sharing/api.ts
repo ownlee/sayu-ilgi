@@ -4,6 +4,7 @@
 */
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from './client'
+import { db, saveEntry } from '../data/db'
 
 export interface Profile {
   id: string
@@ -18,7 +19,7 @@ export interface SharedPost {
   shared_at: string
   updated_at: string
   author: { display_name: string } | null
-  replies: { created_at: string; author_id: string }[]
+  replies: Reply[]
 }
 export interface Reply {
   id: string
@@ -36,7 +37,7 @@ export interface Friend {
 }
 
 const postCols =
-  'id, author_id, local_entry_id, body, question_text, shared_at, updated_at, author:profiles(display_name), replies(created_at, author_id)'
+  'id, author_id, local_entry_id, body, question_text, shared_at, updated_at, author:profiles(display_name), replies(id, post_id, author_id, parent_id, body, created_at, author:profiles(display_name))'
 
 /* 서버에서 읽어 오는 작은 도우미: 값 · 불러오는 중 · 에러 · 다시 읽기 */
 export function useRemote<T>(load: () => Promise<T>, deps: unknown[]) {
@@ -130,6 +131,14 @@ export async function shareEntry(me: string, entry: { id: string; body: string; 
   const row = must(await supabase.from('shared_posts').insert({ ...content, local_entry_id: entry.id }).select('id').single())
   return row.id as string
 }
+/* 내가 나눈 글 고치기: 이 기기에 원본이 있으면 원본도 같은 내용으로 (내가 쓴 글이니 함께 바뀐다) */
+export async function editMyPost(post: SharedPost, body: string) {
+  const text = body.trim()
+  must(await supabase.from('shared_posts').update({ body: text, updated_at: new Date().toISOString() }).eq('id', post.id))
+  const local = await db.entries.get(post.local_entry_id)
+  if (local) await saveEntry({ ...local, body: text })
+}
+
 /* 거두기: 서버의 복사본과 그 답글이 지워진다. 기기 안 원본은 그대로 */
 export async function unshare(postId: string) {
   must(await supabase.from('shared_posts').delete().eq('id', postId))
@@ -147,6 +156,9 @@ export async function listReplies(postId: string): Promise<Reply[]> {
 }
 export async function addReply(postId: string, body: string, parentId: string | null) {
   must(await supabase.from('replies').insert({ post_id: postId, body: body.trim(), parent_id: parentId }))
+}
+export async function updateReply(id: string, body: string) {
+  must(await supabase.from('replies').update({ body: body.trim() }).eq('id', id))
 }
 export async function deleteReply(id: string) {
   must(await supabase.from('replies').delete().eq('id', id))

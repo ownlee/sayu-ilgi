@@ -3,12 +3,13 @@
   나와 친구들이 나눈 글을 최근 순으로. 새 답글이 있는 글에만 작은 점 하나.
   숫자 배지·좋아요 같은 경쟁 요소는 두지 않는다.
 */
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { UsersRound } from 'lucide-react'
 import { ViewSwitch } from '../../design/components'
-import { relativeDay } from '../../data/sample'
 import { friendlyError, useSession } from '../../sharing/client'
-import { hasNewReplies, listSharedPosts, useRemote } from '../../sharing/api'
+import { hasNewReplies, listSharedPosts, markSeen, useRemote } from '../../sharing/api'
+import Thread from './Thread'
 import '../today/home.css'
 import './friends.css'
 
@@ -41,6 +42,13 @@ export default function Shared() {
 
 function PostList({ me }: { me: string }) {
   const posts = useRemote(() => listSharedPosts(), [me])
+  // 새 답글 점: 처음 보여 줄 때 한 번 정해 두고, 본 것으로 기록한다
+  const [fresh, setFresh] = useState<Set<string> | null>(null)
+  useEffect(() => {
+    if (!posts.data || fresh) return
+    setFresh(new Set(posts.data.filter((p) => hasNewReplies(p, me)).map((p) => p.id)))
+    posts.data.forEach((p) => markSeen(p.id))
+  }, [posts.data, fresh, me])
 
   if (posts.loading && !posts.data) return <p className="share__muted">불러오는 중…</p>
   if (posts.error) return <p className="share__error">{friendlyError(posts.error)}</p>
@@ -53,20 +61,10 @@ function PostList({ me }: { me: string }) {
     )
 
   return (
-    <ul className="shared-list">
+    <div className="thread-list">
       {posts.data.map((p) => (
-        <li key={p.id}>
-          <Link to={`/shared/${p.id}`} className="shared-card">
-            <span className="shared-card__meta">
-              {hasNewReplies(p, me) && <span className="shared-card__dot" aria-label="새 답글" />}
-              {p.author_id === me ? '나' : (p.author?.display_name ?? '친구')} · {relativeDay(p.updated_at)}
-              {p.replies.length > 0 && ` · 답글 ${p.replies.length}`}
-            </span>
-            {p.question_text && <span className="shared-card__q serif" style={{ display: 'block' }}>{p.question_text}</span>}
-            <span className="shared-card__text">{p.body}</span>
-          </Link>
-        </li>
+        <Thread key={p.id} post={p} me={me} onChanged={posts.reload} onGone={posts.reload} linkToPost fresh={fresh?.has(p.id)} />
       ))}
-    </ul>
+    </div>
   )
 }

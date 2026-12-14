@@ -119,3 +119,34 @@
 /* 링크로 쓴 글자 버튼: 밑줄 없이 다른 글자 버튼과 같게 */
 a.text-btn { text-decoration: none; }
 .share a { color: var(--accent); }
+
+/* 나눈 글 한 묶음 (목록·글 보기 공통): 글 아래에 답글이 가는 선으로 이어진다 */
+.thread { padding: var(--space-5) 0 var(--space-4); border-bottom: 1px solid var(--line); }
+.thread:first-child { border-top: 1px solid var(--line); }
+.thread__head, .reply__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.thread__meta { display: flex; align-items: center; gap: var(--space-2); font-size: var(--text-xs); color: var(--ink-3); }
+.thread__more {
+  display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+  width: 36px; height: 32px; margin-right: -8px;
+  border: 0; background: none; color: var(--ink-3); cursor: pointer;
+}
+.thread__q { margin-top: var(--space-2); font-size: var(--text-md); line-height: 1.6; color: var(--ink-2); }
+.share a.thread__body, .thread__body {
+  display: block; margin-top: var(--space-2);
+  font-size: var(--text-md); line-height: 1.9; color: var(--ink); white-space: pre-wrap; text-decoration: none;
+}
+.thread__replies { margin-top: var(--space-2); }
+.thread .reply { margin-top: var(--space-3); }
+.thread .reply__head .thread__more { height: 28px; }
+.thread__add { margin-top: var(--space-2); font-size: var(--text-xs); }
+.thread__menu { display: flex; flex-direction: column; margin-top: var(--space-2); border-top: 1px solid var(--line); }
+.thread__menu button {
+  min-height: 52px; padding: 0; border: 0; border-bottom: 1px solid var(--line); background: none;
+  text-align: left; font-size: var(--text-md); color: var(--ink); cursor: pointer;
+}
+.thread__menu .thread__danger { color: var(--danger); }
+.share--tab .thread-list { margin-top: var(--space-6); }
+
+.thread-list--single { margin-top: var(--space-4); }
+.thread-list--single .thread { border-top: 0; }
+.thread-list--single .thread__body { font-size: 17px; line-height: 1.95; }
