@@ -5,6 +5,7 @@
 */
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { relativeDay } from '../../data/sample'
 import { UsersRound } from 'lucide-react'
 import { Button, Sheet, ViewSwitch, showToast } from '../../design/components'
 import { friendlyError, useSession } from '../../sharing/client'
@@ -74,6 +75,11 @@ function PostList({ me }: { me: string }) {
     if (!people.some((x) => x.id === p.author_id))
       people.push({ id: p.author_id, name: p.author_id === me ? '나' : (p.author?.display_name ?? '친구') })
   people.sort((a, b) => (a.id === me ? -1 : b.id === me ? 1 : 0))
+  // 내가 남긴 답글 모아 보기 (새것부터). 볼 수 있는 글에 단 것만 모인다
+  const MY_REPLIES = 'my-replies'
+  const myReplies = posts.data
+    .flatMap((p) => p.replies.filter((r) => r.author_id === me).map((r) => ({ r, p })))
+    .sort((a, b) => b.r.created_at.localeCompare(a.r.created_at))
   const shown = picking
     ? posts.data.filter((p) => p.author_id === me)
     : who
@@ -123,7 +129,7 @@ function PostList({ me }: { me: string }) {
 
   return (
     <>
-      {people.length > 1 && (
+      {(people.length > 1 || myReplies.length > 0) && (
         <div className="who-filters" role="group" aria-label="사람별로 보기">
           <button
             type="button"
@@ -151,6 +157,19 @@ function PostList({ me }: { me: string }) {
               {x.name}
             </button>
           ))}
+          {myReplies.length > 0 && (
+            <button
+              type="button"
+              className="who-chip who-chip--all"
+              aria-pressed={who === MY_REPLIES}
+              onClick={() => {
+                stopPicking()
+                setWho(MY_REPLIES)
+              }}
+            >
+              내 답글 {myReplies.length}
+            </button>
+          )}
         </div>
       )}
       {(who === me || picking) && (
@@ -175,52 +194,78 @@ function PostList({ me }: { me: string }) {
           )}
         </div>
       )}
-      <div className={picking ? 'thread-list thread-list--picking' : 'thread-list'}>
-        {shown.map((p) => {
-          const mine = p.author_id === me
-          return (
-            <div
-              key={p.id}
-              className={picked.has(p.id) ? 'pick-item pick-item--on' : 'pick-item'}
-              onPointerDown={mine && !picking ? () => pressStart(p.id) : undefined}
-              onPointerUp={pressEnd}
-              onPointerLeave={pressEnd}
-              onPointerCancel={pressEnd}
-              onPointerMove={(e) => (Math.abs(e.movementY) > 2 || Math.abs(e.movementX) > 2) && pressEnd()}
-              onClickCapture={(e) => {
-                // 꾹 눌러 고르기를 시작한 그 손길은 글 열기로 이어지지 않게
-                if (pressed.current) {
-                  e.preventDefault()
-                  e.stopPropagation()
-                  pressed.current = false
-                }
-              }}
-              onContextMenu={mine ? (e) => e.preventDefault() : undefined}
-            >
-              <Thread
-                post={p}
-                me={me}
-                onChanged={posts.reload}
-                onGone={posts.reload}
-                linkToPost
-                fresh={fresh?.has(p.id)}
-              />
-              {picking && (
-                <button
-                  type="button"
-                  className="pick-item__cover"
-                  role="checkbox"
-                  aria-checked={picked.has(p.id)}
-                  aria-label="이 글 고르기"
-                  onClick={() => toggle(p.id)}
-                >
-                  <span className="pick-item__box" aria-hidden />
-                </button>
-              )}
-            </div>
-          )
-        })}
-      </div>
+      {who === MY_REPLIES ? (
+        <ul className="my-replies">
+          {myReplies.map(({ r, p }) => (
+            <li key={r.id}>
+              <Link to={`/shared/${p.id}`} className="my-reply">
+                <span className="my-reply__to">
+                  <Who
+                    id={p.author_id}
+                    name={p.author_id === me ? '나' : (p.author?.display_name ?? '친구')}
+                    me={p.author_id === me}
+                    small
+                  />
+                  {p.author_id === me ? '내 글' : `${p.author?.display_name ?? '친구'}의 글`}
+                  <span className="my-reply__src">{p.body || p.quote_text}</span>
+                </span>
+                <span className="my-reply__body">{r.body}</span>
+                <span className="my-reply__when">
+                  {relativeDay(r.created_at)}
+                  {r.parent_id && ' · 답글에 단 답글'}
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <div className={picking ? 'thread-list thread-list--picking' : 'thread-list'}>
+          {shown.map((p) => {
+            const mine = p.author_id === me
+            return (
+              <div
+                key={p.id}
+                className={picked.has(p.id) ? 'pick-item pick-item--on' : 'pick-item'}
+                onPointerDown={mine && !picking ? () => pressStart(p.id) : undefined}
+                onPointerUp={pressEnd}
+                onPointerLeave={pressEnd}
+                onPointerCancel={pressEnd}
+                onPointerMove={(e) => (Math.abs(e.movementY) > 2 || Math.abs(e.movementX) > 2) && pressEnd()}
+                onClickCapture={(e) => {
+                  // 꾹 눌러 고르기를 시작한 그 손길은 글 열기로 이어지지 않게
+                  if (pressed.current) {
+                    e.preventDefault()
+                    e.stopPropagation()
+                    pressed.current = false
+                  }
+                }}
+                onContextMenu={mine ? (e) => e.preventDefault() : undefined}
+              >
+                <Thread
+                  post={p}
+                  me={me}
+                  onChanged={posts.reload}
+                  onGone={posts.reload}
+                  linkToPost
+                  fresh={fresh?.has(p.id)}
+                />
+                {picking && (
+                  <button
+                    type="button"
+                    className="pick-item__cover"
+                    role="checkbox"
+                    aria-checked={picked.has(p.id)}
+                    aria-label="이 글 고르기"
+                    onClick={() => toggle(p.id)}
+                  >
+                    <span className="pick-item__box" aria-hidden />
+                  </button>
+                )}
+              </div>
+            )
+          })}
+        </div>
+      )}
 
       {picking && (
         <div className="pick-actions">

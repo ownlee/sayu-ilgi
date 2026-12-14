@@ -244,3 +244,18 @@ a.text-btn { text-decoration: none; }
     url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fbf8f2' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><path d='M6 12l4 4 8-8'/></svg>")
     center / 16px no-repeat;
 }
+
+/* 내 답글 모아 보기: 어느 글에 단 답글인지 한 줄 + 내 답글 + 날짜 */
+.my-replies { list-style: none; margin: var(--space-4) 0 0; padding: 0; }
+.share a.my-reply, .my-reply {
+  display: block; padding: var(--space-4) 0; border-bottom: 1px solid var(--line);
+  text-decoration: none; color: inherit;
+}
+.my-replies li:first-child .my-reply { border-top: 1px solid var(--line); }
+.my-reply__to { display: flex; align-items: center; gap: 2px; min-width: 0; font-size: var(--text-xs); color: var(--ink-3); }
+.my-reply__src { flex: 1; min-width: 0; margin-left: var(--space-2); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.my-reply__body {
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+  margin-top: var(--space-2); font-size: var(--text-md); line-height: 1.7; color: var(--ink); white-space: pre-wrap;
+}
+.my-reply__when { display: block; margin-top: var(--space-1); font-size: var(--text-xs); color: var(--ink-3); }
