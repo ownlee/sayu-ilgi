@@ -139,8 +139,9 @@ export async function quoteInfo(quoteId: string): Promise<SharePayload['quote'] 
   const book = q.bookId ? await db.books.get(q.bookId) : undefined
   return { text: q.text, bookTitle: book?.title ?? q.source, bookAuthor: book?.author, page: q.page }
 }
-export async function quotePayload(quote: Quote): Promise<SharePayload> {
-  return { localId: quote.id, body: quote.whyItStayed ?? '', quote: await quoteInfo(quote.id) }
+/* withThought: 문장에 단 내 생각(whyItStayed)도 함께 나눌지 */
+export async function quotePayload(quote: Quote, withThought = true): Promise<SharePayload> {
+  return { localId: quote.id, body: withThought ? (quote.whyItStayed ?? '') : '', quote: await quoteInfo(quote.id) }
 }
 export async function entryPayload(entry: Entry, questionText?: string): Promise<SharePayload> {
   // 문장에 붙인 생각이면 그 문장과 책 정보도 함께

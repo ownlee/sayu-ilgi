@@ -423,3 +423,14 @@ body[data-editor] .write-fab { display: none; }
   transition: background var(--duration) var(--ease), color var(--duration) var(--ease);
 }
 .view-switch__item[aria-selected='true'] { background: var(--paper-raised); color: var(--ink); box-shadow: 0 0 0 1px var(--line); }
+
+/* 버튼이 붙은 토스트 (예: 나눴어요 · 나눔 보기) — 누를 수 있게, 조금 더 오래 */
+.toast--action {
+  display: flex; align-items: center; gap: var(--space-3);
+  padding-right: var(--space-2); pointer-events: auto;
+  animation-duration: 4200ms;
+}
+.toast__btn {
+  min-height: 32px; padding: 0 var(--space-3); border: 0; border-radius: 999px;
+  background: rgba(251, 248, 242, 0.16); color: var(--paper); font-size: var(--text-sm); cursor: pointer;
+}

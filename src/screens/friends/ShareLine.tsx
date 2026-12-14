@@ -1,7 +1,8 @@
 /*
   '친구와 나누기' 줄 — 기록 상세, 문장 고치기 화면 아래에 붙는다
   - 로그인 안 했으면: 친구와 나누기 화면으로
-  - 아직 안 나눴으면: 미리보기 확인 시트 → 나누기 (복사본만 나간다) → 나눈 글 화면으로
+  - 아직 안 나눴으면: 미리보기 확인 시트 → 나누기 (복사본만 나간다) → 그 자리에 머물고 토스트의 '나눔 보기'로 이동
+  - 문장은 '문장 + 내 생각' / '문장만' 을 고른다
   - 나눴으면: 답글 수 + 보러 가기 / 다시 나누기 / 거두기
 */
 import { useState } from 'react'
@@ -15,8 +16,9 @@ type Props = {
   localId: string
   preview: string // 확인 시트에 보여 줄 글
   updatedAt?: string // 나눈 뒤 고쳤는지 알려 주려고
-  build: () => Promise<SharePayload>
+  build: (withThought: boolean) => Promise<SharePayload>
   what?: string // '글' | '문장'
+  thought?: string // 문장에 단 내 생각. 있으면 '내 생각도 함께' 스위치를 보여 준다
 }
 
 export default function ShareLine(props: Props) {
@@ -36,22 +38,30 @@ export default function ShareLine(props: Props) {
   return <Signed me={me} {...props} />
 }
 
-function Signed({ me, localId, preview, updatedAt, build, what = '글' }: Props & { me: string }) {
+function Signed({ me, localId, preview, updatedAt, build, what = '글', thought }: Props & { me: string }) {
   const navigate = useNavigate()
   const shared = useRemote(() => getMySharedFor(me, localId), [me, localId])
   const [asking, setAsking] = useState<'share' | 'unshare' | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const post = shared.data
+  const hasThought = !!thought?.trim()
+  // 다시 나눌 때는 지난번 선택(생각을 함께 나눴는지)을 따른다
+  const [withThought, setWithThought] = useState(true)
+  const openShare = () => {
+    setWithThought(post ? !!post.body : true)
+    setAsking('share')
+  }
 
   const doShare = async () => {
     setBusy(true)
     setError('')
     try {
-      const postId = await share(me, await build())
+      await share(me, await build(hasThought && withThought))
       setAsking(null)
-      showToast(post ? '지금 내용으로 다시 나눴어요' : '친구들과 나눴어요')
-      navigate(`/shared/${postId}`)
+      shared.reload()
+      // 이 화면에 그대로 머물고, 토스트의 버튼으로 나눔 화면에 갈 수 있다
+      showToast(post ? '다시 나눴어요' : '친구들과 나눴어요', { label: '나눔 보기', onClick: () => navigate('/shared') })
     } catch (e) {
       setError(friendlyError(e))
     } finally {
@@ -86,7 +96,7 @@ function Signed({ me, localId, preview, updatedAt, build, what = '글' }: Props 
             {changed && ' · 나눈 뒤 고친 내용이 있어요'}
           </p>
           <div className="share-line__row">
-            <button type="button" className="text-btn" onClick={() => setAsking('share')}>
+            <button type="button" className="text-btn" onClick={openShare}>
               다시 나누기
             </button>
             <button type="button" className="text-btn" onClick={() => setAsking('unshare')}>
@@ -95,7 +105,7 @@ function Signed({ me, localId, preview, updatedAt, build, what = '글' }: Props 
           </div>
         </>
       ) : (
-        <button type="button" className="text-btn" onClick={() => setAsking('share')} disabled={!!shared.error}>
+        <button type="button" className="text-btn" onClick={openShare} disabled={!!shared.error}>
           친구와 나누기
         </button>
       )}
@@ -105,7 +115,20 @@ function Signed({ me, localId, preview, updatedAt, build, what = '글' }: Props 
         <p className="actions__warn">
           서로 친구가 된 사람에게 이 {what}의 복사본이 보여요.{what === '문장' ? ' 책 제목·저자·쪽도 함께 보여요.' : ' AI 주석과 이어 둔 연결은 나가지 않아요.'}
         </p>
-        <p className="share-preview">{preview}</p>
+        <p className="share-preview">
+          {preview}
+          {hasThought && withThought && <span className="share-preview__thought">{thought}</span>}
+        </p>
+        {hasThought && (
+          <div className="share-pick" role="radiogroup" aria-label="무엇을 나눌까요">
+            <button type="button" role="radio" aria-checked={withThought} className="chip" onClick={() => setWithThought(true)}>
+              문장 + 내 생각
+            </button>
+            <button type="button" role="radio" aria-checked={!withThought} className="chip" onClick={() => setWithThought(false)}>
+              문장만
+            </button>
+          </div>
+        )}
         <div className="actions__row">
           <Button variant="secondary" onClick={() => setAsking(null)}>
             그만두기

@@ -111,7 +111,15 @@ export default function QuoteEditor({ quote, onClose }: { quote: Quote | null; o
           />
         </section>
 
-        {quote && <ShareLine localId={quote.id} preview={quote.text} build={() => quotePayload(quote)} what="문장" />}
+        {quote && (
+          <ShareLine
+            localId={quote.id}
+            preview={quote.text}
+            thought={quote.whyItStayed}
+            build={(withThought) => quotePayload(quote, withThought)}
+            what="문장"
+          />
+        )}
       </EditorPage>
 
       {undo && (

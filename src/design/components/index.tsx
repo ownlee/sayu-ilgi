@@ -283,25 +283,42 @@ export function EditorPage({
 /* ── 잠깐 떴다 사라지는 안내 ──
    저장한 뒤 다른 화면으로 넘어가도 "저장했어요"를 이어서 보여 주려고 앱 맨 바깥에 하나만 둔다.
    어디서든 showToast('문장을 남겼어요') 로 부른다. */
-export function showToast(message: string) {
-  window.dispatchEvent(new CustomEvent('sayu:toast', { detail: message }))
+export type ToastAction = { label: string; onClick: () => void }
+export function showToast(message: string, action?: ToastAction) {
+  window.dispatchEvent(new CustomEvent('sayu:toast', { detail: { text: message, action } }))
 }
 export function Toast() {
-  const [msg, setMsg] = useState<{ text: string; id: number } | null>(null)
+  const [msg, setMsg] = useState<{ text: string; action?: ToastAction; id: number } | null>(null)
   useEffect(() => {
-    const on = (e: Event) => setMsg({ text: (e as CustomEvent<string>).detail, id: Date.now() })
+    const on = (e: Event) => {
+      const d = (e as CustomEvent<{ text: string; action?: ToastAction }>).detail
+      setMsg({ ...d, id: Date.now() })
+    }
     window.addEventListener('sayu:toast', on)
     return () => window.removeEventListener('sayu:toast', on)
   }, [])
   useEffect(() => {
     if (!msg) return
-    const t = window.setTimeout(() => setMsg(null), 2400)
+    // 버튼이 있으면 누를 시간을 조금 더 준다
+    const t = window.setTimeout(() => setMsg(null), msg.action ? 4200 : 2400)
     return () => window.clearTimeout(t)
   }, [msg])
   if (!msg) return null
   return (
-    <div key={msg.id} className="toast" role="status">
+    <div key={msg.id} className={msg.action ? 'toast toast--action' : 'toast'} role="status">
       {msg.text}
+      {msg.action && (
+        <button
+          type="button"
+          className="toast__btn"
+          onClick={() => {
+            msg.action?.onClick()
+            setMsg(null)
+          }}
+        >
+          {msg.action.label}
+        </button>
+      )}
     </div>
   )
 }

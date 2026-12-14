@@ -208,3 +208,12 @@ a.text-btn { text-decoration: none; }
 .who-chip[aria-pressed='true'] { border-color: var(--ink-2); color: var(--ink); background: var(--paper-raised); }
 .who-chip .who--small { margin-right: 0; vertical-align: 0; }
 .who-filters + .thread-list { margin-top: var(--space-4); }
+
+/* 나누기 확인 시트: 문장에 단 내 생각 미리보기 + 무엇을 나눌지 고르기 */
+.share-preview__thought { display: block; margin-top: var(--space-2); padding-top: var(--space-2); border-top: 1px solid var(--line); color: var(--ink-3); }
+.share-pick { display: flex; gap: var(--space-2); margin-top: var(--space-3); }
+.share-pick .chip {
+  height: 34px; padding: 0 var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-pill);
+  background: transparent; color: var(--ink-2); font-size: var(--text-sm); cursor: pointer;
+}
+.share-pick .chip[aria-checked='true'] { border-color: var(--accent); color: var(--accent-ink); background: var(--accent-soft); }
