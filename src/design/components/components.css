@@ -165,11 +165,11 @@
 }
 .write-fab:active { transform: scale(0.96); }
 
-/* ── 아래에서 올라오는 시트 ── */
+/* ── 아래에서 올라오는 시트 ── (전체 화면 쓰기 페이지와 그 아래 저장 막대(51)보다 위에 뜬다) */
 .sheet-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 40;
+  z-index: 60;
   background: rgba(43, 39, 34, 0.28);
   animation: fade-in var(--duration) var(--ease);
 }
@@ -178,7 +178,7 @@
   left: 0;
   right: 0;
   bottom: 0;
-  z-index: 41;
+  z-index: 61;
   margin: 0 auto;
   max-width: var(--content-max);
   max-height: 85dvh;
