@@ -169,7 +169,7 @@ export default function Write() {
             onClick={() => setShare((v) => !v)}
           >
             <span className="ai-pill__dot" aria-hidden />
-            {share ? '친구와 나눔' : '나누지 않음'}
+            {share ? '친구 공개' : '개인 기록'}
           </button>
         )}
 
@@ -271,7 +271,7 @@ export default function Write() {
             </button>
           ) : (
             <button type="button" className="btn btn--primary btn--block" onClick={() => void onSave()} disabled={!text.trim()}>
-              {share ? '저장하고 나누기' : '저장'}
+              {share ? '저장하고 친구에게 공개' : '저장'}
             </button>
           )}
         </div>
