@@ -254,7 +254,7 @@ export default function Archive() {
       </div>
 
       {/* 흐름: 종류로 거르기 */}
-      {view === 'flow' && (
+      {view === 'flow' && allEntries.length > 0 && (
         <div className="kind-chips" role="group" aria-label="종류로 거르기">
           {(['all', 'free', 'question', 'quote-note'] as const).map((k) => {
             const n = k === 'all' ? entries.length : entries.filter((e) => e.kind === k).length
@@ -267,7 +267,7 @@ export default function Archive() {
           })}
         </div>
       )}
-      {view !== 'links' && (
+      {view !== 'links' && allEntries.length > 0 && (
         <div className="pick-line">
           {picking ? (
             <>
@@ -309,7 +309,7 @@ export default function Archive() {
             </section>
           ))
         ) : (
-          <p className="archive__none">찾는 생각이 없어요</p>
+          <p className="archive__none">{allEntries.length ? '찾는 생각이 없어요' : '아직 남긴 생각이 없어요. 오른쪽 아래 펜을 눌러 첫 생각을 남겨 보세요.'}</p>
         ))}
 
       {/* 흐름 — 달력 */}
@@ -411,7 +411,7 @@ export default function Archive() {
                 </section>
               )
             })}
-          {!entries.length && <p className="archive__none">찾는 생각이 없어요</p>}
+          {!entries.length && <p className="archive__none">{allEntries.length ? '찾는 생각이 없어요' : '아직 남긴 생각이 없어요. 오른쪽 아래 펜을 눌러 첫 생각을 남겨 보세요.'}</p>}
         </>
       )}
 

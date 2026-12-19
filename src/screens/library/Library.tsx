@@ -393,7 +393,9 @@ export default function Library() {
                 </Link>
               </li>
             ))}
-            {!shownBooks.length && <li className="library__none">찾는 책이 없어요</li>}
+            {!shownBooks.length && (
+              <li className="library__none">{books.length ? '찾는 책이 없어요' : '아직 책이 없어요. 위의 + 를 눌러 읽는 책을 더해 보세요.'}</li>
+            )}
           </ul>
 
           <button type="button" className="text-btn book-list__hidden" onClick={() => void openHidden()}>
@@ -449,7 +451,9 @@ export default function Library() {
               </li>
             )
           })}
-          {!shownQuotes.length && <li className="library__none">찾는 문장이 없어요</li>}
+          {!shownQuotes.length && (
+            <li className="library__none">{quotes.length ? '찾는 문장이 없어요' : '아직 남긴 문장이 없어요. 책이 없어도 문장부터 남길 수 있어요.'}</li>
+          )}
         </ul>
       )}
 

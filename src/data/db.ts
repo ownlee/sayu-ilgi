@@ -172,23 +172,56 @@ export async function getSetting(key: string, fallback = '') {
 }
 export const setSetting = (key: string, value: string) => db.settings.put({ key, value })
 
-/* ── 처음 켰을 때 예시 넣기 ── */
+/* ── 처음 켰을 때 ──
+   예전에는 예시 기록을 넣었지만, 친구들이 쓰기 시작하면서 빈 상태로 시작한다.
+   (예시 데이터는 sample.ts에 남아 있고, 디자인 확인 화면 등에서만 쓴다) */
 export async function seedOnce() {
   if ((await getSetting('seeded')) === 'yes') return
+  await db.settings.put({ key: 'seeded', value: 'yes' })
+}
+
+/* ── 예전에 들어간 예시만 지우기 (설정에서 사용) ──
+   내가 고친 예시(글·문장·내 생각을 바꾼 것)는 내 기록으로 보고 남긴다.
+   예시 책은 내 문장이 하나라도 남아 있으면 남긴다. */
+async function samplesToRemove() {
   const { sampleEntries, sampleQuotes, sampleBooks, sampleLinks } = await import('./sample')
-  await db.transaction('rw', [db.entries, db.quotes, db.books, db.notes, db.links, db.settings, db.myQuestions], async () => {
-    await db.books.bulkPut(sampleBooks.map(({ tone: _tone, ...b }) => b))
-    await db.quotes.bulkPut(sampleQuotes)
-    for (const e of sampleEntries) {
-      const { note, ...entry } = e
-      await db.entries.put(entry)
-      if (note) await db.notes.put({ id: newId('n'), entryId: e.id, mode: note.mode, body: note.body, createdAt: e.createdAt })
-    }
-    await db.links.bulkPut(
-      sampleLinks.map((l) => ({ ...l, createdBy: 'user' as const, createdAt: new Date().toISOString() })),
-    )
-    await db.settings.put({ key: 'seeded', value: 'yes' })
+  const entries: string[] = []
+  for (const s of sampleEntries) {
+    const e = await db.entries.get(s.id)
+    if (e && e.body === s.body) entries.push(s.id)
+  }
+  const quotes: string[] = []
+  for (const s of sampleQuotes) {
+    const q = await db.quotes.get(s.id)
+    if (q && q.text === s.text && (q.whyItStayed ?? '') === (s.whyItStayed ?? '')) quotes.push(s.id)
+  }
+  const books: string[] = []
+  for (const b of sampleBooks) {
+    if (!(await db.books.get(b.id))) continue
+    const left = await db.quotes.filter((q) => q.bookId === b.id && !quotes.includes(q.id)).count()
+    if (!left) books.push(b.id)
+  }
+  const links = (await db.links.bulkGet(sampleLinks.map((l) => l.id))).flatMap((l) => (l ? [l.id] : []))
+  return { entries, quotes, books, links }
+}
+export async function countSamples() {
+  const r = await samplesToRemove()
+  return { entries: r.entries.length, quotes: r.quotes.length, books: r.books.length }
+}
+export async function removeSamples() {
+  const r = await samplesToRemove()
+  await db.transaction('rw', [db.entries, db.quotes, db.books, db.notes, db.links], async () => {
+    await db.entries.bulkDelete(r.entries)
+    await db.notes.where('entryId').anyOf(r.entries).delete()
+    await db.quotes.bulkDelete(r.quotes)
+    await db.books.bulkDelete(r.books)
+    await db.links.bulkDelete(r.links)
+    // 지운 예시에 이어 둔 내 연결도 함께 정리
+    const gone = new Set([...r.entries, ...r.quotes, ...r.books])
+    const dangling = await db.links.filter((l) => gone.has(l.a.id) || gone.has(l.b.id)).primaryKeys()
+    await db.links.bulkDelete(dangling as string[])
   })
+  return { entries: r.entries.length, quotes: r.quotes.length, books: r.books.length }
 }
 
 /* 예시를 포함해 모두 지우기 (설정에서 사용) */

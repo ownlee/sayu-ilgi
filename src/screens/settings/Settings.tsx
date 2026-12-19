@@ -2,13 +2,14 @@
   설정 (/settings)
   - AI 사유 파트너 기본값
   - 기록이 어디에 있는지 알리고, 내보내기로 백업할 수 있게
+  - 예전에 들어간 예시만 지우기 (내가 고친 것은 남김)
   - 모두 지우기 (되돌릴 수 없음 — 두 번 묻는다)
 */
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ChevronLeft, ChevronRight, Download } from 'lucide-react'
 import { Button, Toggle } from '../../design/components'
-import { clearAll, db, getSetting, setSetting } from '../../data/db'
+import { clearAll, countSamples, db, getSetting, removeSamples, setSetting } from '../../data/db'
 import { useBooks, useEntries, useLinks, useQuotes } from '../../data/useData'
 import { AI_ENABLED } from '../../app/features'
 import './settings.css'
@@ -23,6 +24,26 @@ export default function Settings() {
   const [aiDefault, setAiDefault] = useState(false)
   const [confirming, setConfirming] = useState(false)
   const [done, setDone] = useState('')
+  // 남아 있는 예시 수 (기록·문장·책이 바뀌면 다시 센다)
+  const [samples, setSamples] = useState({ entries: 0, quotes: 0, books: 0 })
+  const [confirmingSamples, setConfirmingSamples] = useState(false)
+  useEffect(() => {
+    void countSamples().then(setSamples)
+  }, [entries, quotes, books])
+  const sampleTotal = samples.entries + samples.quotes + samples.books
+  const sampleText = [
+    samples.entries && `기록 ${samples.entries}개`,
+    samples.quotes && `문장 ${samples.quotes}개`,
+    samples.books && `책 ${samples.books}권`,
+  ]
+    .filter(Boolean)
+    .join(' · ')
+  const eraseSamples = async () => {
+    await removeSamples()
+    setConfirmingSamples(false)
+    setDone('예시를 지웠어요')
+    window.setTimeout(() => setDone(''), 2400)
+  }
 
   useEffect(() => {
     void getSetting('aiDefault', 'off').then((v) => setAiDefault(v === 'on'))
@@ -113,8 +134,8 @@ export default function Settings() {
           </div>
         </dl>
         <p className="settings__note">
-          기록은 이 기기 안에만 있어요. 서버로 보내지 않아요. 기기를 바꾸거나 앱을 지우면 함께 사라지니, 가끔
-          내보내 두는 게 좋아요.
+          기록은 이 기기 안에만 있어요. '친구 공개'로 나눈 글만 복사본이 친구에게 가요. 기기를 바꾸거나 앱을 지우면
+          함께 사라지니, 가끔 내보내 두는 게 좋아요.
         </p>
         <Button variant="secondary" onClick={() => void exportAll()}>
           <Download size={16} strokeWidth={1.5} /> 파일로 내보내기
@@ -123,6 +144,27 @@ export default function Settings() {
 
       <section className="settings__block">
         <h2 className="eyebrow">정리</h2>
+        {sampleTotal > 0 &&
+          (confirmingSamples ? (
+            <div className="settings__confirm">
+              <p>예시 {sampleText}를 지워요. 내가 고치거나 생각을 덧붙인 예시, 내 문장이 담긴 책은 남아요.</p>
+              <div className="settings__confirm-row">
+                <Button variant="secondary" onClick={() => setConfirmingSamples(false)}>
+                  그만두기
+                </Button>
+                <button type="button" className="settings__danger" onClick={() => void eraseSamples()}>
+                  예시 지우기
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className="settings__samples">
+              <p className="settings__note">처음 켤 때 넣어 둔 예시가 남아 있어요 ({sampleText}).</p>
+              <button type="button" className="text-btn" onClick={() => setConfirmingSamples(true)}>
+                예시만 지우기
+              </button>
+            </div>
+          ))}
         {confirming ? (
           <div className="settings__confirm">
             <p>기록·문장·책·연결이 모두 지워져요. 되돌릴 수 없어요.</p>
@@ -140,7 +182,6 @@ export default function Settings() {
             모두 지우기
           </button>
         )}
-        <p className="settings__note">처음 켤 때 넣어 둔 예시 기록을 치우고 싶을 때도 쓸 수 있어요.</p>
       </section>
 
       {done && <p className="settings__done">{done}</p>}
